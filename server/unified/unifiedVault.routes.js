@@ -3,6 +3,19 @@ const multer = require("multer");
 const cloudinary = require("./cloudinary");
 const UnifiedQuestion = require("./unifiedQuestion.model");
 const router = express.Router();
+const ADMIN_PASS = process.env.ADMIN_PASSWORD || "JAMB2GO_2026";
+
+const checkAdmin = (req, res, next) => {
+  if (req.headers["x-admin-password"] !== ADMIN_PASS)
+    return res
+      .status(401)
+      .json({ success: false, error: "Wrong admin password" });
+  next();
+};
+
+// Escape regex so topic like "Circle (Theorems)" no break query
+const escapeRegex = (s) =>
+  String(s || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Use memory, not disk - Render no keep disk files
 const upload = multer({
@@ -104,6 +117,45 @@ router.put("/:id", async (req, res) => {
       return res.status(404).json({ success: false, error: "Not found" });
     res.json({ success: true, question: updated });
   } catch (e) {
+    res.status(500).json({ success: false, error: e.message });
+  }
+});
+// 5.5 DELETE BY TOPIC - MUST BE BEFORE /:id, else Express go treat "by-topic" as ID
+router.delete("/by-topic", checkAdmin, async (req, res) => {
+  try {
+    const subject = String(req.query.subject || "").trim();
+    const topic = String(req.query.topic || "").trim();
+    if (!subject || !topic) {
+      return res
+        .status(400)
+        .json({ success: false, error: "subject and topic required" });
+    }
+
+    // Match subject in both forms: "mathematics" and "maths"
+    // Because some questions dey stored as mathematics, some as maths
+    const subjectVariants = [
+      ...new Set([
+        subject.toLowerCase(),
+        subject.toLowerCase() === "mathematics"
+          ? "maths"
+          : subject.toLowerCase(),
+        subject.toLowerCase() === "maths"
+          ? "mathematics"
+          : subject.toLowerCase(),
+        subject.toLowerCase() === "math" ? "maths" : subject.toLowerCase(),
+      ]),
+    ];
+
+    const result = await UnifiedQuestion.deleteMany({
+      subject: { $in: subjectVariants },
+      // Case-insensitive exact match: "Coordinate Geometry" = "coordinate geometry"
+      // Trimmed, no partial match - so "Coordinate" no go delete "Coordinate Geometry"
+      topic: { $regex: `^${escapeRegex(topic)}$`, $options: "i" },
+    });
+
+    res.json({ success: true, deleted: result.deletedCount, subject, topic });
+  } catch (e) {
+    console.log("Delete by topic error:", e.message);
     res.status(500).json({ success: false, error: e.message });
   }
 });

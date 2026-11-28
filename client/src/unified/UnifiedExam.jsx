@@ -1,6 +1,7 @@
 // client/src/unified/UnifiedExam.jsx
 import { useState, useEffect, useRef } from "react";
 import { UNIFIED } from "./unified.config";
+import MathText from "../components/MathText";
 
 // NEW: Read logged-in user from your Auth.jsx saveSession
 function getLoggedUser() {
@@ -379,14 +380,16 @@ export default function UnifiedExam() {
             );
           })}
         </div>
-        {q.diagramUrl && (
+        {q.diagramUrl && q.diagramUrl.startsWith("http") && (
           <img
             src={q.diagramUrl}
             alt="Question diagram"
             className="w-full max-h-[280px] object-contain rounded-xl my-3 bg-black/30 p-2"
           />
         )}
-        <h2 className="text-lg font-bold mt-4">{q.question_text}</h2>
+        <h2 className="text-lg font-bold mt-4">
+          <MathText text={q.question_text || q.questionText} />
+        </h2>
         <div className="space-y-2 mt-5">
           {["A", "B", "C", "D"].map((letter) => {
             const val = q[`option_${letter.toLowerCase()}`];
@@ -397,7 +400,7 @@ export default function UnifiedExam() {
                 onClick={() => setAnswers({ ...answers, [idx]: letter })}
                 className={`w-full text-left px-4 py-3 rounded-xl border ${answers[idx] === letter ? "bg-amber-400 text-black border-amber-400 font-bold" : "bg-[#121A2E] border-white/10"}`}
               >
-                {letter}. {val}
+                {letter}. <MathText text={val} />
               </button>
             );
           })}

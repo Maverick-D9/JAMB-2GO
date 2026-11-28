@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect } from "react";
 import * as XLSX from "xlsx";
 import { UNIFIED } from "./unified.config";
+import MathText from "../components/MathText";
 
 const FORMULAS = [
   { label: "Fraction ½", insert: "$$\\frac{a}{b}$$" },
@@ -36,7 +37,11 @@ export default function UnifiedVaultAdmin() {
   const [vault, setVault] = useState([]);
   const [vaultLoading, setVaultLoading] = useState(false);
   const [filterSubject, setFilterSubject] = useState("all");
+  const [filterTopic, setFilterTopic] = useState("all");
   const [search, setSearch] = useState("");
+  const [showTopicDelete, setShowTopicDelete] = useState(false);
+  const [topicConfirmText, setTopicConfirmText] = useState("");
+  const [deletingTopic, setDeletingTopic] = useState(false);
   const [counts, setCounts] = useState({});
 
   const fileRef = useRef();
@@ -50,7 +55,6 @@ export default function UnifiedVaultAdmin() {
   const fetchVault = async () => {
     setVaultLoading(true);
     try {
-      // Try main list endpoint, fallback to ?subject=
       let r = await fetch(`${UNIFIED.API_BASE}/api/unified/vault/list`, {
         headers: { "x-admin-password": pass },
       });
@@ -59,11 +63,9 @@ export default function UnifiedVaultAdmin() {
           headers: { "x-admin-password": pass },
         });
       const d = await r.json();
-      // Backend fit return {questions: []} or [] or {data: []}
       const list =
         d.questions || d.data || d.items || (Array.isArray(d) ? d : []);
       setVault(list);
-      // Count per subject
       const c = {};
       list.forEach((q) => {
         const s = (q.subject || "unknown").toLowerCase();
@@ -76,15 +78,32 @@ export default function UnifiedVaultAdmin() {
     setVaultLoading(false);
   };
 
-  // Auto-load when Manage tab opens
   useEffect(() => {
     if (tab === "manage") fetchVault();
   }, [tab]);
+
+  const topicsForSubject = [
+    ...new Set(
+      vault
+        .filter(
+          (q) =>
+            filterSubject === "all" ||
+            (q.subject || "").toLowerCase() === filterSubject,
+        )
+        .map((q) => (q.topic || "").trim())
+        .filter(Boolean),
+    ),
+  ].sort();
 
   const filteredVault = vault.filter((q) => {
     if (
       filterSubject !== "all" &&
       (q.subject || "").toLowerCase() !== filterSubject
+    )
+      return false;
+    if (
+      filterTopic !== "all" &&
+      (q.topic || "").trim().toLowerCase() !== filterTopic.toLowerCase()
     )
       return false;
     if (!search.trim()) return true;
@@ -93,8 +112,16 @@ export default function UnifiedVaultAdmin() {
     return hay.includes(search.toLowerCase());
   });
 
-  const deleteQuestion = async (id) => {
-    if (!window.confirm("Delete this question from Vault?")) return;
+  const topicCount = filterTopic === "all" ? 0 : filteredVault.length;
+
+  const deleteQuestion = async (id, qText = "") => {
+    const preview = qText ? `\n\n"${qText.slice(0, 80)}..."` : "";
+    if (
+      !window.confirm(
+        `Delete this question from Vault?${preview}\n\nYou no fit undo am.`,
+      )
+    )
+      return;
     const r = await fetch(`${UNIFIED.API_BASE}/api/unified/vault/${id}`, {
       method: "DELETE",
       headers: { "x-admin-password": pass },
@@ -104,6 +131,42 @@ export default function UnifiedVaultAdmin() {
       setMsg("✅ Deleted!");
       fetchVault();
     } else setMsg("❌ Delete failed: " + (d.error || "Unknown"));
+  };
+
+  const deleteByTopic = async () => {
+    if (filterTopic === "all") return setMsg("❌ Select a topic first");
+    if (filterSubject === "all")
+      return setMsg(
+        "❌ Select a subject first — to avoid deleting same topic for other subjects",
+      );
+    if (topicConfirmText.trim() !== filterTopic)
+      return setMsg(`❌ Type exactly "${filterTopic}" to confirm`);
+    if (
+      !window.confirm(
+        `DELETE ALL ${topicCount} questions for ${filterSubject} / ${filterTopic}?\n\nThis na permanent. Continue?`,
+      )
+    )
+      return;
+    setDeletingTopic(true);
+    try {
+      const r = await fetch(
+        `${UNIFIED.API_BASE}/api/unified/vault/by-topic?subject=${encodeURIComponent(filterSubject)}&topic=${encodeURIComponent(filterTopic)}`,
+        { method: "DELETE", headers: { "x-admin-password": pass } },
+      );
+      const d = await r.json();
+      if (d.success || r.ok) {
+        setMsg(
+          `✅ Deleted ${d.deleted} questions for ${filterSubject} / ${filterTopic}`,
+        );
+        setShowTopicDelete(false);
+        setTopicConfirmText("");
+        setFilterTopic("all");
+        fetchVault();
+      } else setMsg("❌ Delete by topic failed: " + (d.error || "Unknown"));
+    } catch (e) {
+      setMsg("❌ " + e.message);
+    }
+    setDeletingTopic(false);
   };
 
   const editQuestion = (q) => {
@@ -125,7 +188,6 @@ export default function UnifiedVaultAdmin() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // --- Insert formula like Word ---
   const insertFormula = (code) => {
     if (activeField === "question")
       setQuestionText((p) => p + " " + code + " ");
@@ -137,12 +199,12 @@ export default function UnifiedVaultAdmin() {
         [activeField]: p[activeField] + " " + code + " ",
       }));
   };
+
   const insertTag = (tag) => {
     if (activeField === "question")
       setQuestionText((p) => p + ` <${tag}></${tag}> `);
   };
 
-  // --- Image File Upload ---
   const uploadFile = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -161,7 +223,6 @@ export default function UnifiedVaultAdmin() {
     } else setMsg("❌ Upload failed: " + d.error);
   };
 
-  // --- Save Single (Create OR Update if editing) ---
   const saveSingle = async () => {
     if (!questionText.trim()) return setMsg("❌ Question empty");
     setMsg("⏳ Saving...");
@@ -201,13 +262,9 @@ export default function UnifiedVaultAdmin() {
       setDiagramUrl("");
       setExplanation("");
       setEditingId(null);
-      if (tab === "single" && editingId) {
-        /* stay */
-      }
     }
   };
 
-  // --- Bulk Upload Excel ---
   const handleBulk = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -233,7 +290,6 @@ export default function UnifiedVaultAdmin() {
         🗄️ UNIFIED VAULT — Upload Questions
       </h3>
 
-      {/* TABS */}
       <div className="flex gap-2 mt-3 flex-wrap">
         <button
           onClick={() => setTab("single")}
@@ -458,7 +514,10 @@ export default function UnifiedVaultAdmin() {
           <div className="flex flex-wrap gap-2">
             <select
               value={filterSubject}
-              onChange={(e) => setFilterSubject(e.target.value)}
+              onChange={(e) => {
+                setFilterSubject(e.target.value);
+                setFilterTopic("all");
+              }}
               className="bg-[#080C18] border border-white/10 rounded-xl px-3 py-2 text-white text-[12px]"
             >
               <option value="all">All Subjects ({vault.length})</option>
@@ -468,6 +527,20 @@ export default function UnifiedVaultAdmin() {
                 </option>
               ))}
             </select>
+
+            <select
+              value={filterTopic}
+              onChange={(e) => setFilterTopic(e.target.value)}
+              className="bg-[#080C18] border border-white/10 rounded-xl px-3 py-2 text-white text-[12px]"
+            >
+              <option value="all">All Topics</option>
+              {topicsForSubject.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -480,7 +553,56 @@ export default function UnifiedVaultAdmin() {
             >
               🔄 Refresh
             </button>
+
+            {filterSubject !== "all" && filterTopic !== "all" && (
+              <button
+                onClick={() => setShowTopicDelete(true)}
+                className="px-4 py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 text-[12px] font-bold"
+              >
+                🗑️ Delete All {topicCount} in {filterTopic}
+              </button>
+            )}
           </div>
+
+          {showTopicDelete && (
+            <div className="mt-3 bg-red-500/10 border border-red-500/40 rounded-xl p-4">
+              <p className="text-red-300 font-bold text-[13px]">
+                ⚠️ Delete ALL {topicCount} questions for {filterSubject} /{" "}
+                {filterTopic}?
+              </p>
+              <p className="text-slate-400 text-[12px] mt-1">
+                Type exactly{" "}
+                <span className="text-white font-bold">{filterTopic}</span> to
+                confirm. This no fit undo.
+              </p>
+              <div className="flex gap-2 mt-3">
+                <input
+                  value={topicConfirmText}
+                  onChange={(e) => setTopicConfirmText(e.target.value)}
+                  placeholder={`Type ${filterTopic}`}
+                  className="flex-1 bg-[#080C18] border border-white/10 rounded-xl px-3 py-2 text-white text-[12px]"
+                />
+                <button
+                  onClick={deleteByTopic}
+                  disabled={
+                    deletingTopic || topicConfirmText.trim() !== filterTopic
+                  }
+                  className="px-4 py-2 rounded-xl bg-red-500 text-white font-bold text-[12px] disabled:opacity-40"
+                >
+                  {deletingTopic ? "Deleting..." : "Delete All"}
+                </button>
+                <button
+                  onClick={() => {
+                    setShowTopicDelete(false);
+                    setTopicConfirmText("");
+                  }}
+                  className="px-4 py-2 rounded-xl bg-white/10 text-white text-[12px] font-bold"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
 
           {vaultLoading ? (
             <p className="text-slate-400 text-[12px] mt-4">
@@ -517,8 +639,8 @@ export default function UnifiedVaultAdmin() {
                         #{i + 1}
                       </span>
                     </div>
-                    <p className="text-white text-[13px] mt-1 whitespace-pre-wrap">
-                      {qText}
+                    <p className="text-white text-[13px] mt-1">
+                      <MathText text={qText} />
                     </p>
                     {dUrl && (
                       <img
@@ -533,13 +655,13 @@ export default function UnifiedVaultAdmin() {
                           key={l}
                           className={`px-2 py-1.5 rounded-lg text-[12px] ${q.correct === l ? "bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 font-bold" : "bg-white/5 text-slate-300"}`}
                         >
-                          {l}. {q[`option${l}`] || q[l] || ""}
+                          {l}. <MathText text={q[`option${l}`] || q[l] || ""} />
                         </div>
                       ))}
                     </div>
                     {q.explanation && (
                       <p className="text-[11px] text-slate-500 mt-2">
-                        💡 {q.explanation}
+                        💡 <MathText text={q.explanation} />
                       </p>
                     )}
                     <div className="flex gap-2 mt-3">
@@ -550,7 +672,7 @@ export default function UnifiedVaultAdmin() {
                         ✏️ Edit
                       </button>
                       <button
-                        onClick={() => deleteQuestion(id)}
+                        onClick={() => deleteQuestion(id, qText)}
                         className="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-300 border border-red-500/30 text-[11px] font-bold"
                       >
                         🗑️ Delete

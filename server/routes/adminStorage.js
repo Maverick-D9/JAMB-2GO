@@ -158,14 +158,12 @@ router.post("/reset-trial", checkAdmin, async (req, res) => {
       new Date(user.subscriptionExpiresAt) > new Date() &&
       !req.body.force
     ) {
-      return res
-        .status(400)
-        .json({
-          error:
-            "User is ACTIVE PAID till " +
-            user.subscriptionExpiresAt +
-            ". Pass force:true to overwrite.",
-        });
+      return res.status(400).json({
+        error:
+          "User is ACTIVE PAID till " +
+          user.subscriptionExpiresAt +
+          ". Pass force:true to overwrite.",
+      });
     }
     user.subscriptionStatus = "trial";
     user.trialEndsAt = newTrialEnds;
@@ -216,6 +214,40 @@ router.post("/reset-all-trials", checkAdmin, async (req, res) => {
       matchedCount: result.matchedCount,
       trialEndsAt: newTrialEnds,
       skippedPaid: skipPaid,
+    });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+// 3b. Reset EXPIRED ONLY - does NOT touch active trial or active paid
+router.post("/reset-expired-trials", checkAdmin, async (req, res) => {
+  try {
+    const { days = 5 } = req.body;
+    const daysNum = parseInt(days) || 5;
+    const now = new Date();
+    const newTrialEnds = new Date(Date.now() + daysNum * 24 * 60 * 60 * 1000);
+
+    // Same filter as trial-stats expiredTrial
+    const result = await User.updateMany(
+      {
+        subscriptionStatus: "trial",
+        trialEndsAt: { $lte: now },
+      },
+      {
+        $set: {
+          subscriptionStatus: "trial",
+          trialEndsAt: newTrialEnds,
+          subscriptionExpiresAt: null,
+        },
+      },
+    );
+
+    res.json({
+      success: true,
+      message: `✅ Reset ${result.modifiedCount} EXPIRED users to ${daysNum} days trial. Active trial users untouched.`,
+      modifiedCount: result.modifiedCount,
+      matchedCount: result.matchedCount,
+      trialEndsAt: newTrialEnds,
     });
   } catch (e) {
     res.status(500).json({ error: e.message });

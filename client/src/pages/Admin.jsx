@@ -398,6 +398,32 @@ function TrialManager({ adminPass }) {
     loadUsers();
     loadStats();
   };
+  // --- NEW: Reset EXPIRED ONLY ---
+  const resetExpired = async () => {
+    const expiredCount = stats?.expiredTrial ?? 0;
+    if (
+      !confirm(
+        `Reset ONLY ${expiredCount} EXPIRED trial users to ${days} days?\n\nActive trial + Paid will NOT be touched.`,
+      )
+    )
+      return;
+
+    setLoading(true);
+    try {
+      const r = await fetch(`${API_BASE}/api/admin/reset-expired-trials`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ days: parseInt(days) }),
+      });
+      const j = await r.json();
+      alert(j.message || j.error);
+      loadUsers();
+      loadStats();
+    } catch {
+      alert("Failed to reset expired users");
+    }
+    setLoading(false);
+  };
 
   return (
     <div className="bg-[#121A2E]/70 backdrop-blur-xl rounded-[20px] border border-amber-500/20 p-5 mb-6 relative overflow-hidden">
@@ -458,6 +484,13 @@ function TrialManager({ adminPass }) {
           className="px-6 py-3 rounded-full bg-gradient-to-br from-amber-400 to-amber-500 text-black font-black text-sm"
         >
           🔥 Reset ALL Users to {days} Days
+        </button>
+        <button
+          onClick={resetExpired}
+          disabled={loading}
+          className="px-6 py-3 rounded-full bg-red-500 hover:bg-red-400 text-white font-black text-sm disabled:opacity-50"
+        >
+          ⏰ Reset EXPIRED Only ({stats?.expiredTrial ?? 0}) to {days} Days
         </button>
         <button
           onClick={loadUsers}

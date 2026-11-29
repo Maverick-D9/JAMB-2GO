@@ -32,6 +32,8 @@ export default function UnifiedVaultAdmin() {
   const [msg, setMsg] = useState("");
   const [activeField, setActiveField] = useState("question");
   const [editingId, setEditingId] = useState(null);
+  const [pasteText, setPasteText] = useState("");
+  const [pastePreview, setPastePreview] = useState([]);
 
   // --- MANAGE VAULT STATE ---
   const [vault, setVault] = useState([]);
@@ -264,6 +266,50 @@ export default function UnifiedVaultAdmin() {
       setEditingId(null);
     }
   };
+  // --- PASTE BULK (NEW - USES SAME /bulk ENDPOINT) ---
+  const parsePaste = () => {
+    const lines = pasteText
+      .split(/\r?\n/)
+      .map((l) => l.trimEnd())
+      .filter((l) => l.trim() !== "");
+    if (lines.length < 2)
+      return setMsg("❌ Paste header + at least 1 question");
+    const first = lines[0];
+    const delim = first.includes("\t") ? "\t" : first.includes("|") ? "|" : ",";
+    const headersArr = first.split(delim).map((h) => h.trim());
+    const questions = lines.slice(1).map((line) => {
+      const vals = line.split(delim).map((v) => v.trim());
+      const obj = {};
+      headersArr.forEach((h, i) => {
+        obj[h] = vals[i] || "";
+      });
+      return obj;
+    });
+    setPastePreview(questions);
+    setMsg(
+      `✅ Parsed ${questions.length} questions — check preview, then Upload`,
+    );
+  };
+
+  const uploadPaste = async () => {
+    if (!pastePreview.length) return setMsg("❌ Click Preview first");
+    setMsg("⏳ Uploading pasted questions...");
+    const r = await fetch(`${UNIFIED.API_BASE}/api/unified/vault/bulk`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ questions: pastePreview }),
+    });
+    const d = await r.json();
+    setMsg(
+      d.success
+        ? `✅ Paste Bulk done! ${d.count} questions added!`
+        : "❌ " + (d.error || "Upload failed"),
+    );
+    if (d.success) {
+      setPasteText("");
+      setPastePreview([]);
+    }
+  };
 
   const handleBulk = async (e) => {
     const file = e.target.files[0];
@@ -302,6 +348,12 @@ export default function UnifiedVaultAdmin() {
           className={`px-4 py-2 rounded-full text-[12px] font-bold ${tab === "bulk" ? "bg-amber-400 text-black" : "bg-white/10 text-white"}`}
         >
           📦 Bulk Upload (Excel)
+        </button>
+        <button
+          onClick={() => setTab("paste")}
+          className={`px-4 py-2 rounded-full text-[12px] font-bold ${tab === "paste" ? "bg-sky-400 text-black" : "bg-white/10 text-white"}`}
+        >
+          📋 Paste Bulk
         </button>
         <button
           onClick={() => setTab("manage")}
@@ -505,6 +557,69 @@ export default function UnifiedVaultAdmin() {
           <p className="text-[11px] text-slate-500 mt-2">
             Diagram for bulk na Link only. If you want file upload, use Single
             Form — e go upload to Cloudinary.
+          </p>
+        </div>
+      )}
+      {tab === "paste" && (
+        <div className="mt-4 bg-[#080C18] rounded-xl p-4">
+          <p className="text-white font-bold text-[13px]">
+            📋 Paste Bulk — No Excel File Needed
+          </p>
+          <p className="text-[12px] text-slate-400 mt-1">
+            Paste with header for first line, same as Bulk. Use{" "}
+            <b className="text-white">|</b> or copy from Excel (Tab). IPA /
+            $$...$$ go preserve because na direct paste, no CSV.
+          </p>
+          <code className="block bg-black/40 p-2 rounded-lg text-[11px] text-amber-300 mt-2 break-all">
+            subject | topic | questionText | diagramUrl | optionA | optionB |
+            optionC | optionD | correct | explanation
+          </code>
+          <textarea
+            value={pasteText}
+            onChange={(e) => setPasteText(e.target.value)}
+            rows={12}
+            placeholder={
+              "subject | topic | questionText | diagramUrl | optionA | optionB | optionC | optionD | correct | explanation"
+            }
+            className="w-full mt-3 bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 text-white text-[12px] font-mono"
+          />
+          <div className="flex gap-2 mt-3">
+            <button
+              onClick={parsePaste}
+              className="flex-1 py-3 rounded-full bg-white/10 text-white font-bold text-[13px]"
+            >
+              👀 Preview
+            </button>
+            <button
+              onClick={uploadPaste}
+              className="flex-1 py-3 rounded-full bg-amber-400 text-black font-black text-[13px]"
+            >
+              Upload {pastePreview.length ? `(${pastePreview.length}) →` : ""}
+            </button>
+          </div>
+          {pastePreview.length > 0 && (
+            <div className="mt-3 space-y-2">
+              <p className="text-[12px] text-emerald-300 font-bold">
+                Preview first 3 of {pastePreview.length}:
+              </p>
+              {pastePreview.slice(0, 3).map((q, i) => (
+                <div
+                  key={i}
+                  className="bg-black/30 rounded-lg p-2 text-[12px] text-slate-300"
+                >
+                  <b className="text-white">
+                    {String(q.questionText || "").slice(0, 150)}
+                  </b>
+                  <br />
+                  A. {q.optionA} | B. {q.optionB} | C. {q.optionC} | D.{" "}
+                  {q.optionD} — Correct: {q.correct}
+                </div>
+              ))}
+            </div>
+          )}
+          <p className="text-[11px] text-slate-500 mt-3">
+            Tip: Copy from chat, paste here, click Preview, check say /ʊ/ /θ/
+            still correct, then Upload. No need save Excel file.
           </p>
         </div>
       )}

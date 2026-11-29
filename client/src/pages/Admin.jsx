@@ -73,6 +73,43 @@ function Toast({ message, onClose }) {
     </div>
   );
 }
+// --- COLLAPSIBLE SECTION: small — / + button, remembers state ---
+function Collapse({ id, title, children, defaultOpen = true }) {
+  const key = `admin-collapse-${id}`;
+  const [open, setOpen] = useState(() => {
+    const saved = localStorage.getItem(key);
+    return saved === null ? defaultOpen : saved === "1";
+  });
+
+  const toggle = () => {
+    const next = !open;
+    setOpen(next);
+    localStorage.setItem(key, next ? "1" : "0");
+  };
+
+  return (
+    <div className="bg-[#121A2E]/70 backdrop-blur-xl rounded-[20px] border border-white/10 overflow-hidden mb-6">
+      {/* THE SMALL HORIZONTAL LINE / HEADER - click anywhere to close/open */}
+      <button
+        onClick={toggle}
+        className="w-full flex justify-between items-center px-5 py-3.5 text-left hover:bg-white/[0.03] transition"
+      >
+        <span
+          className="text-white font-bold text-[13px] tracking-wide"
+          style={{ fontFamily: "Cinzel" }}
+        >
+          {title}
+        </span>
+        <span className="w-7 h-6 grid place-items-center rounded-md bg-[#0F172A] border border-white/10 text-amber-400 text-lg leading-none shrink-0">
+          {open ? "—" : "+"}
+        </span>
+      </button>
+
+      {/* BODY - hidden when closed, so page shortens */}
+      {open && <div className="px-1 pb-1">{children}</div>}
+    </div>
+  );
+}
 
 function DashboardStats() {
   const [data, setData] = useState(null);
@@ -1108,11 +1145,25 @@ export default function Admin() {
             <div className="text-[11px] text-slate-500">Refresh counts</div>
           </button>
         </div>
-        <DashboardStats />
-        <StorageMonitor adminPass={adminPass} />
-        <TrialManager adminPass={adminPass} />
-        <AnnouncementAdmin adminPass={adminPass} setStatus={setStatus} />
-        <UnifiedAdmin />
+        <Collapse id="stats" title="📊 DASHBOARD STATS" defaultOpen={true}>
+          <DashboardStats />
+        </Collapse>
+        <Collapse id="storage" title="🗄️ STORAGE MONITOR" defaultOpen={false}>
+          <StorageMonitor adminPass={adminPass} />
+        </Collapse>
+        <Collapse id="trial" title="🔥 FREE TRIAL MANAGER" defaultOpen={true}>
+          <TrialManager adminPass={adminPass} />
+        </Collapse>
+        <Collapse
+          id="announcement"
+          title="📢 HOMEPAGE ANNOUNCEMENT"
+          defaultOpen={false}
+        >
+          <AnnouncementAdmin adminPass={adminPass} setStatus={setStatus} />
+        </Collapse>
+        <Collapse id="unified" title="🧩 UNIFIED ADMIN" defaultOpen={false}>
+          <UnifiedAdmin />
+        </Collapse>
         <div className="bg-[#121A2E]/70 backdrop-blur-xl rounded-[20px] border border-white/10 p-5 mb-6 relative overflow-hidden">
           <div className="flex justify-between items-center mb-4">
             <h3

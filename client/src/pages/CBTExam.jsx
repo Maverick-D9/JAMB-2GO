@@ -451,18 +451,31 @@ export default function CBTExam() {
                   {currentQ.question_text || currentQ.question}
                 </div>
 
-                {currentQ.diagramUrl ? (
-                  <div className="mt-4">
-                    <img
-                      src={currentQ.diagramUrl}
-                      alt="Question diagram"
-                      className="max-w-full max-h-[320px] rounded-xl border border-white/10 mx-auto object-contain bg-white p-2"
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none";
-                      }}
-                    />
-                  </div>
-                ) : null}
+                {(() => {
+                  const diagramSrc = (
+                    currentQ.diagramUrl ||
+                    currentQ.diagram_url ||
+                    currentQ.diagram ||
+                    currentQ.image_url ||
+                    currentQ.image ||
+                    ""
+                  ).trim();
+                  if (!diagramSrc) return null;
+                  return (
+                    <div className="mt-4">
+                      <img
+                        src={diagramSrc}
+                        alt="Question diagram"
+                        className="max-w-full max-h-[320px] rounded-xl border border-white/10 mx-auto object-contain bg-white p-2"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                          // Inspection note: if you want to debug, change this to show text
+                          // e.currentTarget.parentElement.innerHTML = "Diagram failed to load";
+                        }}
+                      />
+                    </div>
+                  );
+                })()}
                 <div className="grid gap-2.5 mt-6">
                   {["A", "B", "C", "D"].map((k) => {
                     const optKey = `option_${k.toLowerCase()}`;

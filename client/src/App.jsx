@@ -2333,16 +2333,27 @@ export default function App() {
                   className="text-white text-[21px] md:text-[26px] font-[800] leading-[1.25] tracking-tight"
                   dangerouslySetInnerHTML={{ __html: currentQ.question_text }}
                 />
-                {currentQ?.diagramUrl ? (
-                  <img
-                    src={currentQ.diagramUrl}
-                    alt="Question diagram"
-                    className="max-w-full max-h-[280px] rounded-xl border border-white/10 mx-auto object-contain bg-white p-2 mt-4"
-                    onError={(e) => {
-                      e.currentTarget.style.display = "none";
-                    }}
-                  />
-                ) : null}
+                {(() => {
+                  const diagramSrc = String(
+                    currentQ?.diagramUrl ||
+                      currentQ?.diagram_url ||
+                      currentQ?.diagram ||
+                      currentQ?.image_url ||
+                      currentQ?.image ||
+                      "",
+                  ).trim();
+                  if (!diagramSrc) return null;
+                  return (
+                    <img
+                      src={diagramSrc}
+                      alt="Question diagram"
+                      className="max-w-full max-h-[280px] rounded-xl border border-white/10 mx-auto object-contain bg-white p-2 mt-4"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                    />
+                  );
+                })()}
                 <div className="grid gap-3.5 mt-7">
                   {opts.map((o) => {
                     const isSelected = selected === o.k;

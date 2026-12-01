@@ -211,7 +211,7 @@ async function buildQuestionsForTest(t) {
         correct: q.correct || "",
         explanation: q.explanation || "",
         topic: q.topic || "General",
-        diagramUrl: q.diagramUrl || "",
+        diagramUrl: q.diagramUrl || q.diagram_url || q.diagram || "",
         diagramType: q.diagramType || "",
       })),
       ...csvForSubject.map((q, idx) => ({
@@ -228,7 +228,7 @@ async function buildQuestionsForTest(t) {
         correct: q.correct,
         explanation: q.explanation || "",
         topic: q.topic || "General",
-        diagramUrl: q.diagramUrl || q.diagram_url || "",
+        diagramUrl: q.diagramUrl || q.diagram_url || q.diagram || "",
         diagramType: q.diagramUrl ? "link" : "",
       })),
     ];

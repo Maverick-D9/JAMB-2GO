@@ -326,7 +326,7 @@ router.get("/questions", async (req, res) => {
             option_d: q.optionD,
             correct: corr,
             explanation: q.explanation || "",
-            diagramUrl: q.diagramUrl || "",
+            diagramUrl: q.diagramUrl || q.diagram_url || q.diagram || "",
             topic: q.topic || topic,
           };
         });
@@ -358,7 +358,7 @@ router.get("/questions", async (req, res) => {
       option_d: q.option_d,
       correct: q.correct,
       explanation: q.explanation,
-      diagramUrl: q.diagramUrl || "", // <-- THIS LINE NA THE KEY
+      diagramUrl: q.diagramUrl || q.diagram_url || q.diagram || "", // <-- THIS LINE NA THE KEY
     }));
     res.json({ questions: out, total: combined.length });
   } catch (e) {

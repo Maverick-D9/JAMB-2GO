@@ -92,6 +92,7 @@ export default function CBTDrill() {
 
   if (!loaded || !questions.length) return null;
   const q = questions[index];
+  const diagramSrc = q.diagramUrl || q.diagram_url || q.diagram || "";
   const progress = ((index + 1) / questions.length) * 100;
   const formatTime = (s) =>
     `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -173,9 +174,9 @@ export default function CBTDrill() {
                 __html: q.question_text || q.question,
               }}
             />
-            {q?.diagramUrl ? (
+            {diagramSrc ? (
               <img
-                src={q.diagramUrl}
+                src={diagramSrc}
                 alt="Question diagram"
                 className="max-w-full max-h-[280px] rounded-xl border border-white/10 mx-auto object-contain bg-white p-2 mb-7 -mt-2"
                 onError={(e) => {

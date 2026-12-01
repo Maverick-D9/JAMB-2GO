@@ -45,23 +45,46 @@ function checkAdminPassword(req) {
 
 let cbtBankCache = {};
 function parseCSV(txt) {
-  const lines = txt.trim().split("\n").slice(1);
+  const allLines = txt.trim().split("\n");
+  const header = allLines[0]
+    .split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/)
+    .map((h) => h.replace(/^"|"$/g, "").trim().toLowerCase());
+  const idx = (name) => header.indexOf(name);
+  const iQ = idx("question_text");
+  const iA = idx("option_a");
+  const iB = idx("option_b");
+  const iC = idx("option_c");
+  const iD = idx("option_d");
+  const iCorrect = idx("correct");
+  const iExpl = idx("explanation");
+  const iTopic = idx("topic");
+  const iDiag =
+    idx("diagram_url") !== -1 ? idx("diagram_url") : idx("diagramurl");
+
+  const lines = allLines.slice(1);
   return lines
     .map((line) => {
       const cols = line
         .split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/)
         .map((s) => s.replace(/^"|"$/g, "").trim());
       if (cols.length < 6) return null;
+      const get = (i, fallback = "") =>
+        i >= 0 && i < cols.length ? cols[i] : fallback;
       return {
-        question_text: cols[0],
-        option_a: cols[1],
-        option_b: cols[2],
-        option_c: cols[3],
-        option_d: cols[4],
+        question_text: get(iQ !== -1 ? iQ : 0),
+        option_a: get(iA !== -1 ? iA : 1),
+        option_b: get(iB !== -1 ? iB : 2),
+        option_c: get(iC !== -1 ? iC : 3),
+        option_d: get(iD !== -1 ? iD : 4),
         correct_answer:
-          (cols[5] || "A").toUpperCase().match(/[ABCD]/)?.[0] || "A",
-        subject: cols[6] || "",
-        explanation: cols[7] || "",
+          get(iCorrect !== -1 ? iCorrect : 5, "A")
+            .toUpperCase()
+            .match(/[ABCD]/)?.[0] || "A",
+        subject: "",
+        explanation: get(iExpl, ""),
+        topic: get(iTopic, ""),
+        diagramUrl: get(iDiag, ""),
+        diagram_url: get(iDiag, ""),
       };
     })
     .filter(Boolean);
@@ -141,7 +164,9 @@ async function getQs(subject, n) {
     correct_answer: q.correct_answer,
     subject: q.subject || subject,
     explanation: q.explanation || "",
-    diagramUrl: "",
+    diagramUrl: q.diagramUrl || q.diagram_url || q.diagram || "",
+    diagram_url: q.diagramUrl || q.diagram_url || q.diagram || "",
+    topic: q.topic || "",
     source: "csv",
   }));
 
@@ -169,7 +194,8 @@ async function getQs(subject, n) {
         correct_answer: corr,
         subject: q.subject || subject,
         explanation: q.explanation || "",
-        diagramUrl: q.diagramUrl || "",
+        diagramUrl: q.diagramUrl || q.diagram_url || q.diagram || "",
+        diagram_url: q.diagramUrl || q.diagram_url || q.diagram || "",
         topic: q.topic || "",
         difficulty: q.difficulty || "medium",
         source: "unified",
@@ -219,7 +245,8 @@ async function getQs(subject, n) {
       question_text: q.question_text,
       subject: q.subject || subject,
       explanation: q.explanation || "",
-      diagramUrl: q.diagramUrl || "",
+      diagramUrl: q.diagramUrl || q.diagram_url || q.diagram || "",
+      diagram_url: q.diagramUrl || q.diagram_url || q.diagram || "",
       topic: q.topic || "",
       source: q.source || "csv",
       ...newOptionsMap,

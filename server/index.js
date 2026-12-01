@@ -308,7 +308,7 @@ async function loadUnifiedBank() {
         correct: corr,
         correct_answer: corr,
         explanation: q.explanation || "",
-        diagramUrl: q.diagramUrl || "",
+        diagramUrl: q.diagramUrl || q.diagram_url || q.diagram || "",
         topic: q.topic || "",
         subject: subj,
         source: "unified",
@@ -617,6 +617,7 @@ app.post("/admin/upload-drill", checkAdmin, async (req, res) => {
           csvEscape(q.correct),
           csvEscape(q.explanation),
           csvEscape(q.topic || topicName),
+          csvEscape(obj.diagram_url || obj.diagramUrl || obj.diagram || ""),
         ].join(","),
       );
     }
@@ -657,11 +658,21 @@ app.post("/admin/upload-drill", checkAdmin, async (req, res) => {
     if (isNew) {
       fs.writeFileSync(
         filePath,
-        "question_text,option_a,option_b,option_c,option_d,correct,explanation,topic\n" +
+        "question_text,option_a,option_b,option_c,option_d,correct,explanation,topic,diagram_url\n" +
           toAdd.join("\n"),
       );
       finalTotal = toAdd.length;
     } else {
+      // --- DIAGRAM FIX: migrate old header if it has no diagram_url ---
+      try {
+        const existingContent = fs.readFileSync(filePath, "utf8");
+        const existingLines = existingContent.split(/\r?\n/);
+        const oldHeader = (existingLines[0] || "").trim().toLowerCase();
+        if (!oldHeader.includes("diagram_url")) {
+          existingLines[0] = existingLines[0].trim() + ",diagram_url";
+          fs.writeFileSync(filePath, existingLines.join("\n"));
+        }
+      } catch {}
       if (toAdd.length > 0)
         fs.appendFileSync(filePath, "\n" + toAdd.join("\n"));
       finalTotal = countDrillFileQs(filePath);
@@ -814,6 +825,7 @@ app.post("/admin/upload-questions", checkAdmin, async (req, res) => {
             csvEscape(obj.correct || "A"),
             csvEscape(obj.explanation || ""),
             csvEscape(obj.topic || "General"),
+            csvEscape(obj.diagram_url || obj.diagramUrl || obj.diagram || ""),
           ].join(","),
         );
       }
@@ -824,11 +836,23 @@ app.post("/admin/upload-questions", checkAdmin, async (req, res) => {
         message: `0 new, ${dup} dup`,
         total: existingBank.length,
       });
-    if (!fs.existsSync(filePath))
+    if (!fs.existsSync(filePath)) {
       fs.writeFileSync(
         filePath,
-        "question_text,option_a,option_b,option_c,option_d,correct,explanation,topic\n",
+        "question_text,option_a,option_b,option_c,option_d,correct,explanation,topic,diagram_url\n",
       );
+    } else {
+      // --- CBT DIAGRAM FIX: migrate old header if it has no diagram_url ---
+      try {
+        const existingContent = fs.readFileSync(filePath, "utf8");
+        const existingLines = existingContent.split(/\r?\n/);
+        const oldHeader = (existingLines[0] || "").trim().toLowerCase();
+        if (!oldHeader.includes("diagram_url")) {
+          existingLines[0] = existingLines[0].trim() + ",diagram_url";
+          fs.writeFileSync(filePath, existingLines.join("\n"));
+        }
+      } catch {}
+    }
     fs.appendFileSync(filePath, rows.join("\n") + "\n");
     loadQuestions();
     rebuildDrillCache();
@@ -1051,6 +1075,17 @@ function getShuffledQuestion(baseQ) {
   const shuffled = strongShuffle(opts);
   let newCorrect = "A";
   const newQ = { ...baseQ };
+  // LIVE DIAGRAM FIX: normalize snake_case -> camelCase so App.jsx go see am
+  const _diag =
+    baseQ.diagramUrl ||
+    baseQ.diagram_url ||
+    baseQ.diagram ||
+    baseQ.image_url ||
+    baseQ.image ||
+    "";
+  newQ.diagramUrl = _diag;
+  newQ.diagram_url = _diag;
+  newQ.diagram = _diag;
   ["A", "B", "C", "D"].forEach((nl, i) => {
     newQ["option_" + nl.toLowerCase()] = shuffled[i].text;
     if (shuffled[i].text === correctText) newCorrect = nl;

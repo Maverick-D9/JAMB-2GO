@@ -202,9 +202,16 @@ export default function UnifiedVaultAdmin() {
       }));
   };
 
+  // ✅ FIXED: insertTag now works for question / explanation / options, not only question
   const insertTag = (tag) => {
-    if (activeField === "question")
-      setQuestionText((p) => p + ` <${tag}></${tag}> `);
+    const code = ` <${tag}></${tag}> `;
+    if (activeField === "question") setQuestionText((p) => p + code);
+    else if (activeField === "explanation") setExplanation((p) => p + code);
+    else
+      setOptions((p) => ({
+        ...p,
+        [activeField]: p[activeField] + code,
+      }));
   };
 
   const uploadFile = async (e) => {
@@ -400,6 +407,13 @@ export default function UnifiedVaultAdmin() {
                 className="px-2 py-1 bg-white/10 rounded-lg text-[12px] italic"
               >
                 I
+              </button>
+              {/* ✅ NEW: Underline button */}
+              <button
+                onClick={() => insertTag("u")}
+                className="px-2 py-1 bg-white/10 rounded-lg text-[12px] underline"
+              >
+                U
               </button>
               {FORMULAS.map((f) => (
                 <button
@@ -607,12 +621,32 @@ export default function UnifiedVaultAdmin() {
                   key={i}
                   className="bg-black/30 rounded-lg p-2 text-[12px] text-slate-300"
                 >
-                  <b className="text-white">
-                    {String(q.questionText || "").slice(0, 150)}
-                  </b>
-                  <br />
-                  A. {q.optionA} | B. {q.optionB} | C. {q.optionC} | D.{" "}
-                  {q.optionD} — Correct: {q.correct}
+                  <div className="text-white font-bold">
+                    Q{i + 1}: <MathText text={q.questionText || ""} />
+                  </div>
+                  <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                    <span>
+                      A. <MathText text={q.optionA || ""} />
+                    </span>
+                    <span>
+                      B. <MathText text={q.optionB || ""} />
+                    </span>
+                    <span>
+                      C. <MathText text={q.optionC || ""} />
+                    </span>
+                    <span>
+                      D. <MathText text={q.optionD || ""} />
+                    </span>
+                  </div>
+                  <div className="mt-1 text-slate-400">
+                    Correct: <b className="text-emerald-300">{q.correct}</b>
+                    {q.explanation ? (
+                      <>
+                        {" "}
+                        | 💡 <MathText text={q.explanation} />
+                      </>
+                    ) : null}
+                  </div>
                 </div>
               ))}
             </div>

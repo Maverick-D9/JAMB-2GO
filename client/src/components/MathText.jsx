@@ -17,6 +17,82 @@ export default function MathText({ text = "", className = "" }) {
     );
   };
 
+  // --- NEW: Only allow <u>, <b>, <i> — no other HTML, so e safe ---
+  // This parser supports nesting e.g. <b><u>or</u></b>
+  const renderRich = (str, keyPrefix = "r") => {
+    const nodes = [];
+    let i = 0;
+    let buf = "";
+    let k = 0;
+
+    const flush = () => {
+      if (buf) {
+        nodes.push(<span key={`${keyPrefix}-${k++}`}>{buf}</span>);
+        buf = "";
+      }
+    };
+
+    const parseUntil = (startIdx, closeTag) => {
+      const inner = [];
+      let j = startIdx;
+      let b2 = "";
+      let k2 = 0;
+      const flush2 = () => {
+        if (b2) {
+          inner.push(<span key={`${keyPrefix}-in-${k2++}`}>{b2}</span>);
+          b2 = "";
+        }
+      };
+      while (j < str.length) {
+        const open = str.slice(j).match(/^<(u|b|i)>/);
+        const close = str.slice(j).match(/^<\/(u|b|i)>/);
+        if (close) {
+          flush2();
+          if (close[1] === closeTag) return [inner, j + close[0].length];
+          // mismatched close — treat as text
+          b2 += close[0];
+          j += close[0].length;
+          continue;
+        }
+        if (open) {
+          flush2();
+          const [childNodes, nextIdx] = parseUntil(j + open[0].length, open[1]);
+          const Tag = open[1];
+          inner.push(<Tag key={`${keyPrefix}-tag-${k2++}`}>{childNodes}</Tag>);
+          j = nextIdx;
+          continue;
+        }
+        b2 += str[j];
+        j++;
+      }
+      flush2();
+      return [inner, j];
+    };
+
+    while (i < str.length) {
+      const open = str.slice(i).match(/^<(u|b|i)>/);
+      const close = str.slice(i).match(/^<\/(u|b|i)>/);
+      if (open) {
+        flush();
+        const [childNodes, nextIdx] = parseUntil(i + open[0].length, open[1]);
+        const Tag = open[1];
+        nodes.push(<Tag key={`${keyPrefix}-${k++}`}>{childNodes}</Tag>);
+        i = nextIdx;
+        continue;
+      }
+      if (close) {
+        // stray close tag — show as text, no crash
+        buf += close[0];
+        i += close[0].length;
+        continue;
+      }
+      buf += str[i];
+      i++;
+    }
+    flush();
+    return nodes;
+  };
+
   const parts = String(text).split(/(\$\$.*?\$\$|\$.*?\$)/g);
   return (
     <span className={className}>
@@ -40,7 +116,9 @@ export default function MathText({ text = "", className = "" }) {
             return <span key={i}>{part}</span>;
           }
         }
-        return <span key={i}>{part}</span>;
+        // OLD behaviour was <span>{part}</span> — NEW: same, but with <u>/<b>/<i> parsed
+        // If no tags dey, output na identical to before
+        return <span key={i}>{renderRich(part, `p${i}`)}</span>;
       })}
     </span>
   );

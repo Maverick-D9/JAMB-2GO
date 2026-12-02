@@ -106,6 +106,24 @@ export default function AdminTopics() {
             lines[i] = lines[i].trim() + "," + diagramUrl.trim();
         }
         finalCsv = lines.join("\n");
+      } else {
+        // FIX: header already get diagram_url but row empty -> fill am
+        for (let i = 1; i < lines.length; i++) {
+          if (!lines[i].trim()) continue;
+          // row ends with , or ," or ,""
+          if (
+            lines[i].trim().endsWith(",") ||
+            lines[i].trim().endsWith(',""') ||
+            lines[i].trim().endsWith(',""')
+          ) {
+            let row = lines[i].trim();
+            if (row.endsWith(",")) row = row + `"${diagramUrl.trim()}"`;
+            else if (row.endsWith(',""'))
+              row = row.slice(0, -3) + `,"${diagramUrl.trim()}"`;
+            lines[i] = row;
+          }
+        }
+        finalCsv = lines.join("\n");
       }
     }
     try {
@@ -147,11 +165,21 @@ export default function AdminTopics() {
     : 0;
   const csvDiagrams = [
     ...new Set(
-      [
-        ...csvText.matchAll(
-          /https?:\/\/[^\s,"']+\.(png|jpg|jpeg|webp|svg|gif)/gi,
+      [...csvText.matchAll(/https?:\/\/[^\s,"']+/gi)]
+        .map((m) => m[0].replace(/[)\]]+$/, ""))
+        // keep only links that look like image / file links, no need extension
+        .filter(
+          (u) =>
+            /\.(png|jpg|jpeg|webp|svg|gif)(\?|$)/i.test(u) ||
+            u.includes("picsum.photos") ||
+            u.includes("images.unsplash.com") ||
+            u.includes("cloudinary") ||
+            u.includes("imgur") ||
+            u.includes("drive.google") ||
+            u.includes("upload.wikimedia.org") ||
+            u.includes("digitaloceanspaces") ||
+            u.includes("prep50"),
         ),
-      ].map((m) => m[0]),
     ),
   ];
 

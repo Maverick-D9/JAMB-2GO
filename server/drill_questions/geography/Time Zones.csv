@@ -1,0 +1,91 @@
+question_text,option_a,option_b,option_c,option_d,correct,explanation,topic,diagram_url
+What is the time at 30 degrees East when it is 6 am at Greenwich?,8 am,4 am,6 am,9 am,A,30 East is 2 hours ahead, so 6 am plus 2 hours is 8 am.,General
+What is the time at 30 degrees West when it is 6 am at Greenwich?,4 am,8 am,6 am,3 am,A,30 West is 2 hours behind, so 6 am minus 2 hours is 4 am.,General
+If a place is 4 hours ahead of Greenwich, what is its longitude?,60 degrees East,60 degrees West,45 degrees East,30 degrees East,A,4 hours times 15 equals 60 degrees East.,General
+If a place is 4 hours behind Greenwich, what is its longitude?,60 degrees West,60 degrees East,45 degrees West,30 degrees West,A,4 hours times 15 equals 60 degrees West.,General
+How many minutes is the time difference for 7 degrees of longitude?,28 minutes,15 minutes,7 minutes,60 minutes,A,7 times 4 minutes equals 28 minutes.,General
+How many minutes is the time difference for 12 degrees of longitude?,48 minutes,12 minutes,60 minutes,24 minutes,A,12 times 4 minutes equals 48 minutes.,General
+Town A is on 25 degrees East and Town B is on 5 degrees East. What is their time difference?,1 hour 20 minutes,1 hour,2 hours,40 minutes,A,Difference is 20 degrees. 20 times 4 minutes equals 80 minutes, which is 1 hour 20 minutes.,General
+Town A is on 40 degrees West and Town B is on 10 degrees West. What is their time difference?,2 hours,1 hour,3 hours,30 minutes,A,Difference is 30 degrees. 30 times 4 minutes equals 120 minutes, which is 2 hours.,General
+If it is 10 pm at Greenwich, what is the time at 90 degrees East?,4 am next day,4 pm same day,10 pm same day,1 am next day,A,90 East is 6 hours ahead, so 10 pm plus 6 hours is 4 am next day.,General
+What is the standard time of Ghana?,GMT,GMT+1,GMT-1,GMT+2,A,Ghana is on Greenwich Mean Time.,General
+What is the standard time of Kenya?,GMT+3,GMT,GMT+1,GMT+2,A,Kenya is 3 hours ahead of Greenwich.,General
+What is the standard time of South Africa?,GMT+2,GMT,GMT+1,GMT+3,A,South Africa is 2 hours ahead of Greenwich.,General
+What is the standard time of India?,GMT+5 hours 30 minutes,GMT+5 hours,GMT+6 hours,GMT+4 hours,A,India is 5 hours 30 minutes ahead of Greenwich.,General
+What is the standard time of Japan?,GMT+9,GMT+8,GMT+7,GMT+10,A,Japan is 9 hours ahead of Greenwich.,General
+What is the standard time of Eastern USA (New York)?,GMT-5,GMT+5,GMT,GMT-1,A,New York is 5 hours behind Greenwich.,General
+If it is 12 noon in Lagos (GMT+1), what is the time in Kenya (GMT+3)?,2 pm,10 am,12 noon,1 pm,A,Kenya is 2 hours ahead of Lagos.,General
+A plane leaves Accra at 8 am GMT and flies 6 hours to London (GMT in winter). What time does it arrive in London?,2 pm,1 pm,3 pm,8 am,A,8 am plus 6 hours is 2 pm. Both places are on GMT.,General
+A plane leaves Lagos at 9 am (GMT+1) and flies 3 hours to London in winter (GMT). What time does it arrive in London?,11 am,12 noon,9 am,10 am,A,9 am Lagos is 8 am London. Plus 3 hours equals 11 am London.,General
+A plane leaves London at 10 am (GMT) and flies 6 hours to Lagos (GMT+1). What time does it arrive in Lagos?,5 pm,4 pm,6 pm,3 pm,A,10 am London is 11 am Lagos. Plus 6 hours equals 5 pm Lagos.,General
+Why does Nigeria not use Daylight Saving Time?,Because it is near the equator and day length hardly changes,Because it has no clocks,Because it is in the Southern Hemisphere,Because it is on GMT,A,Near the equator day length is almost the same all year.,General
+Which of these places will see sunrise first?,A place on 60 degrees East,A place on 30 degrees East,A place on 0 degrees,A place on 30 degrees West,A,Places to the east see sunrise first because the earth rotates from west to east.,General
+Which of these places will see sunset first?,A place on 60 degrees East,A place on 30 degrees West,A place on 0 degrees,A place on 10 degrees West,A,Places to the east see sunset first.,General
+If Town P is 2 hours 20 minutes ahead of Town Q, what is their longitude difference?,35 degrees,20 degrees,30 degrees,40 degrees,A,140 minutes divided by 4 minutes equals 35 degrees.,General
+If Town P is 1 hour 40 minutes behind Town Q, what is their longitude difference?,25 degrees,20 degrees,30 degrees,15 degrees,A,100 minutes divided by 4 minutes equals 25 degrees.,General
+What happens to local time as you move east?,It increases,It decreases,It stays the same,It stops,A,Moving east you go ahead in time.,General
+What happens to local time as you move west?,It decreases,It increases,It stays the same,It stops,A,Moving west you go back in time.,General
+If Greenwich time is 5:30 am, what is the time at 15 degrees East?,6:30 am,4:30 am,5:30 am,7:30 am,A,15 East is 1 hour ahead, so 5:30 am plus 1 hour is 6:30 am.,General
+If Greenwich time is 11:45 pm, what is the time at 45 degrees East?,2:45 am next day,8:45 pm same day,11:45 pm same day,1:45 am next day,A,45 East is 3 hours ahead, so 11:45 pm plus 3 hours is 2:45 am next day.,General
+The earth rotates from which direction to which direction?,West to east,East to west,North to south,South to north,A,The earth rotates from west to east.,General
+Because the earth rotates west to east, eastern places have what time compared to western places?,Earlier time,Later time,Same time,No time,A,Eastern places are ahead in time.,General
+What is the longitude of the place where it is midnight when it is noon at Greenwich?,180 degrees,0 degrees,90 degrees East,90 degrees West,A,Noon plus 12 hours is midnight, and 12 hours equals 180 degrees.,General
+What is the longitude of the place where it is 6 am when it is noon at Greenwich?,90 degrees West,90 degrees East,0 degrees,180 degrees,A,Noon minus 6 hours is 6 am, and 6 hours equals 90 degrees West.,General
+What is the longitude of the place where it is 6 pm when it is noon at Greenwich?,90 degrees East,90 degrees West,0 degrees,180 degrees,A,Noon plus 6 hours is 6 pm, and 6 hours equals 90 degrees East.,General
+How many time zones are there in theory around the world?,24,12,15,36,A,24 hours divided by 1 hour per zone equals 24 time zones.,General
+Each theoretical time zone is how many degrees wide?,15 degrees,4 degrees,30 degrees,60 degrees,A,Each time zone is 15 degrees wide.,General
+Why do real time zones not follow meridians exactly?,Because they follow country borders for convenience,Because of mountains,Because of rivers,Because of the equator,A,Time zone boundaries are adjusted to follow political borders.,General
+If it is Monday 10 am at Greenwich, what day and time is it at 150 degrees East?,Monday 8 pm,Monday 12 noon,Tuesday 8 pm,Sunday 8 pm,A,150 East is 10 hours ahead, so Monday 10 am plus 10 hours is Monday 8 pm.,General
+A ship crosses the Date Line from west to east on Monday. What day does it become?,Sunday,Monday,Tuesday,Saturday,A,Crossing west to east you go back a day, so Monday becomes Sunday.,General
+A ship crosses the Date Line from east to west on Monday. What day does it become?,Tuesday,Monday,Sunday,Saturday,A,Crossing east to west you go forward a day, so Monday becomes Tuesday.,General
+If Lagos time is 4 pm (GMT+1), what is GMT?,3 pm,5 pm,4 pm,2 pm,A,Lagos is 1 hour ahead, so GMT is 1 hour behind.,General
+If GMT is 4 pm, what is Lagos time (GMT+1)?,5 pm,3 pm,4 pm,6 pm,A,Lagos is 1 hour ahead of GMT.,General
+A match starts at 7 pm GMT in London in winter. What time is it in Lagos (GMT+1)?,8 pm,6 pm,7 pm,9 pm,A,Lagos is 1 hour ahead of London in winter.,General
+A match starts at 7 pm GMT+1 in Lagos. What time is it in London in winter (GMT)?,6 pm,8 pm,7 pm,5 pm,A,London in winter is 1 hour behind Lagos.,Generalquestion_text,option_a,option_b,option_c,option_d,correct,explanation,topic
+What is local time?,The time of a place based on its longitude,The time of a place based on its latitude,The time at Greenwich,The time shown by a clock in London,B,Local time depends on the longitude of a place.,General
+What is Greenwich Mean Time (GMT)?,The time at the Prime Meridian,The time at the equator,The time at the International Date Line,The time at the North Pole,A,GMT is the time on longitude 0 degrees.,General
+How many degrees of longitude make 1 hour of time difference?,15 degrees,4 degrees,60 degrees,30 degrees,A,15 degrees equals 1 hour because 360 degrees divided by 24 hours equals 15.,General
+How many minutes of time does 1 degree of longitude represent?,4 minutes,15 minutes,60 minutes,1 minute,A,1 degree equals 4 minutes of time.,General
+If it is 12 noon at Greenwich, what is the time at 15 degrees East?,1 pm,11 am,12 noon,2 pm,A,15 degrees East is 1 hour ahead of Greenwich.,General
+A place on 30 degrees East is how many hours ahead of Greenwich?,2 hours,1 hour,3 hours,4 hours,A,30 divided by 15 equals 2 hours ahead.,General
+A place on 45 degrees West is how many hours behind Greenwich?,3 hours,2 hours,4 hours,5 hours,A,45 divided by 15 equals 3 hours behind.,General
+If Greenwich time is 9 am, what is the time at 60 degrees East?,1 pm,5 am,9 am,11 am,A,60 degrees East is 4 hours ahead, so 9 am plus 4 hours is 1 pm.,General
+What is standard time?,The official time used by a whole country or region,The time at the equator,The local time of every town,The time at the North Pole,A,Standard time is a uniform time adopted by a country.,General
+Why do countries use standard time?,To avoid confusion from different local times,To make days longer,To follow the sun exactly,To change seasons,B,If every town used its own local time there would be confusion.,General
+Nigeria uses which standard time?,GMT + 1 hour,GMT,GMT + 2 hours,GMT - 1 hour,A,Nigeria is 1 hour ahead of Greenwich.,General
+What longitude is Nigeria's standard time based on?,15 degrees East,0 degrees,30 degrees East,15 degrees West,A,Nigeria's standard time is based on 15 degrees East.,General
+If it is 12 noon in Nigeria (GMT+1), what is the time at Greenwich?,11 am,1 pm,12 noon,10 am,A,Nigeria is 1 hour ahead, so Greenwich is 1 hour behind.,General
+What is the International Date Line?,The line where a new day begins,The line where time stops,The equator,The Prime Meridian,A,The Date Line is where the calendar day changes.,General
+The International Date Line is approximately on which longitude?,180 degrees,0 degrees,90 degrees East,90 degrees West,A,The Date Line follows approximately 180 degrees longitude.,General
+When you cross the Date Line from east to west, you do what?,Gain a day,Lose a day,Gain an hour,Lose an hour,A,Crossing east to west you move forward a day.,General
+When you cross the Date Line from west to east, you do what?,Lose a day,Gain a day,Gain an hour,Lose an hour,A,Crossing west to east you move back a day.,General
+Why does the Date Line zigzag?,To keep islands and countries on the same date,To follow the equator,To follow rivers,To follow mountains,A,The Date Line bends so a country is not split into two dates.,General
+How long does the earth take to rotate 360 degrees?,24 hours,12 hours,1 hour,365 days,A,One full rotation takes 24 hours.,General
+How long does the earth take to rotate 15 degrees?,1 hour,4 minutes,15 minutes,24 hours,A,15 degrees equals 1 hour of rotation.,General
+If two towns are 30 degrees apart in longitude, what is their time difference?,2 hours,1 hour,3 hours,4 hours,A,30 divided by 15 equals 2 hours.,General
+If two towns are 90 degrees apart in longitude, what is their time difference?,6 hours,3 hours,2 hours,9 hours,A,90 divided by 15 equals 6 hours.,General
+Town A is on 20 degrees East and Town B is on 20 degrees West. What is their time difference?,2 hours 40 minutes,2 hours,4 hours,1 hour 20 minutes,A,Total difference is 40 degrees. 40 times 4 minutes equals 160 minutes, which is 2 hours 40 minutes.,General
+Town A is on 10 degrees North and Town B is on 10 degrees South. Do they have the same local time if they are on the same longitude?,Yes,No,Only in summer,Only at noon,A,Local time depends on longitude, not latitude.,General
+If it is 6 am at Greenwich, what is the time at 75 degrees East?,11 am,1 am,6 am,9 am,A,75 East is 5 hours ahead, so 6 am plus 5 hours is 11 am.,General
+If it is 6 pm at Greenwich, what is the time at 75 degrees West?,1 pm,11 pm,6 pm,3 pm,A,75 West is 5 hours behind, so 6 pm minus 5 hours is 1 pm.,General
+What time is it at 120 degrees East when it is 12 noon at Greenwich?,8 pm,4 am,12 noon,4 pm,A,120 East is 8 hours ahead, so 12 noon plus 8 hours is 8 pm.,General
+What time is it at 120 degrees West when it is 12 noon at Greenwich?,4 am,8 pm,12 noon,8 am,A,120 West is 8 hours behind, so 12 noon minus 8 hours is 4 am.,General
+A town is 2 hours ahead of Greenwich. What is its longitude?,30 degrees East,30 degrees West,15 degrees East,45 degrees East,A,2 hours times 15 equals 30 degrees East.,General
+A town is 3 hours behind Greenwich. What is its longitude?,45 degrees West,45 degrees East,30 degrees West,60 degrees West,A,3 hours times 15 equals 45 degrees West.,General
+A town is 5 hours 30 minutes ahead of Greenwich. What is its longitude approximately?,82.5 degrees East,82.5 degrees West,75 degrees East,90 degrees East,A,5.5 hours times 15 equals 82.5 degrees East.,General
+What is the time difference between a place on 0 degrees and a place on 180 degrees?,12 hours,24 hours,6 hours,0 hours,A,180 divided by 15 equals 12 hours.,General
+When it is noon at Greenwich, what time is it at 180 degrees?,Midnight,Noon,6 am,6 pm,A,180 degrees is 12 hours ahead or behind, so noon becomes midnight.,General
+Why is local time different from place to place?,Because the earth rotates and the sun shines on different longitudes at different times,Because of latitude,Because of altitude,Because of seasons,A,As the earth rotates, places face the sun at different times.,General
+At what longitude is the sun overhead at noon when it is noon at Greenwich?,0 degrees,15 degrees East,15 degrees West,180 degrees,A,The sun is overhead at the meridian where it is noon.,General
+If Town X is 1 hour 20 minutes ahead of Town Y, what is their longitude difference?,20 degrees,15 degrees,30 degrees,10 degrees,A,80 minutes divided by 4 minutes equals 20 degrees.,General
+If Town X is 40 minutes behind Town Y, what is their longitude difference?,10 degrees,15 degrees,20 degrees,5 degrees,A,40 minutes divided by 4 minutes equals 10 degrees.,General
+Which country uses the most time zones?,Russia,USA,Nigeria,Ghana,A,Russia spans many longitudes and uses many time zones.,General
+Which of these countries is closest to Greenwich in time?,Ghana,Nigeria,India,China,A,Ghana is on Greenwich Mean Time.,General
+China uses how many standard time zones officially?,1,5,3,9,A,China officially uses one standard time for the whole country.,General
+What is Daylight Saving Time?,Moving clocks forward in summer to get more daylight,Moving clocks back in winter,Moving clocks to Greenwich time,Stopping clocks at noon,A,Daylight Saving Time moves clocks forward in summer.,General
+In Daylight Saving Time, clocks are usually moved by how much?,1 hour,2 hours,30 minutes,4 hours,A,Clocks are usually moved forward by 1 hour.,General
+If it is 8 am in Lagos (GMT+1), what is the time in Accra (GMT)?,7 am,9 am,8 am,6 am,A,Accra is 1 hour behind Lagos.,General
+If it is 3 pm in New York (GMT-5), what is the time at Greenwich?,8 pm,10 am,3 pm,1 pm,A,New York is 5 hours behind, so Greenwich is 5 hours ahead: 3 pm plus 5 hours is 8 pm.,General
+If it is 3 pm at Greenwich, what is the time in New York (GMT-5)?,10 am,8 pm,3 pm,1 pm,A,New York is 5 hours behind, so 3 pm minus 5 hours is 10 am.,General
+A football match starts at 4 pm in Nigeria (GMT+1). What time is it in Ghana (GMT) when it starts?,3 pm,5 pm,4 pm,2 pm,A,Ghana is 1 hour behind Nigeria.,General
+A plane leaves Lagos at 10 am local time (GMT+1) and flies 2 hours to Accra (GMT). What time does it arrive in Accra local time?,11 am,12 noon,10 am,1 pm,A,10 am Lagos is 9 am Accra. Plus 2 hours flight equals 11 am Accra.,General

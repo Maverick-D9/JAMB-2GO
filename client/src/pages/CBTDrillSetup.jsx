@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { VITALS } from "../config/vitals";
+import MathText from "../components/MathText";
 
 const API_BASE = VITALS.SYSTEM.API_BASE;
 
@@ -154,13 +155,19 @@ export default function CBTDrillSetup() {
     const plain = toPlain(subject);
     const fetchTopics = async () => {
       try {
-        const res = await fetch(`${API_BASE}/api/drill/topics/${plain}`);
+        // cache-busting + no-store so browser no go serve old topics
+        const res = await fetch(
+          `${API_BASE}/api/drill/topics/${plain}?t=${Date.now()}`,
+          { cache: "no-store" },
+        );
         const d = await res.json();
         setTopics(d.topics || []);
         setCounts(d.counts || {});
         setTotalQs(d.totalQs || 0);
-        if (d.topics && d.topics.length > 0) setTopic(d.topics[0]);
-        else setTopic("");
+        if (d.topics && d.topics.length > 0) {
+          // keep current topic if e still exist, else pick first
+          setTopic((prev) => (d.topics.includes(prev) ? prev : d.topics[0]));
+        } else setTopic("");
         setTopicSearch("");
         setShowAllTopics(false);
       } catch {
@@ -170,6 +177,10 @@ export default function CBTDrillSetup() {
       }
     };
     fetchTopics();
+    // Refetch when you return to this tab after Admin change
+    const onFocus = () => fetchTopics();
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
   }, [subject]);
   const filteredSubjects = paidSubjects.filter((s) =>
     s.toLowerCase().includes(subjectSearch.toLowerCase()),
@@ -425,6 +436,24 @@ export default function CBTDrillSetup() {
                   Topic {topics.length > 0 && `(${topics.length})`} •{" "}
                   {toPlain(subject).toUpperCase() || "Select Subject First"}
                 </label>
+                <button
+                  onClick={() => {
+                    const plain = toPlain(subject);
+                    fetch(
+                      `${API_BASE}/api/drill/topics/${plain}?t=${Date.now()}`,
+                      { cache: "no-store" },
+                    )
+                      .then((r) => r.json())
+                      .then((d) => {
+                        setTopics(d.topics || []);
+                        setCounts(d.counts || {});
+                        setTotalQs(d.totalQs || 0);
+                      });
+                  }}
+                  className="text-[10px] font-black px-2.5 py-1 rounded-full bg-sky-400/10 border border-sky-400/20 text-sky-400"
+                >
+                  ↻ Refresh
+                </button>
                 {totalQs > 0 && (
                   <span className="text-[10px] font-black px-2.5 py-1 rounded-full bg-emerald-400/10 border border-emerald-400/20 text-emerald-400">
                     {totalQs} Qs total

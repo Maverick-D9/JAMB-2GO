@@ -63,24 +63,30 @@ function registerDuelHandlers(io, socket, helpers = {}) {
     // Match found
     const duelId = `duel_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 
-    // Pick 10 UNIQUE questions from SAME bank as Live Room
+    // Pick 10 UNIQUE questions — 1:1 CSV : Unified
+    // Q1,3,5,7,9 = CSV | Q2,4,6,8,10 = Unified
     const seen = new Set();
     const questions = [];
-    let tries = 0;
-    while (questions.length < 10 && tries < 100) {
-      tries++;
-      const q = getRandomQuestion ? getRandomQuestion(subj) : null;
-      if (!q || !q.question_text) continue;
-      const key = q.question_text.trim().toLowerCase();
-      if (seen.has(key)) continue;
-      seen.add(key);
-      questions.push(q);
-    }
-    // Fallback: if bank small, allow repeats
-    while (questions.length < 10) {
-      const q = getRandomQuestion ? getRandomQuestion(subj) : null;
-      if (!q) break;
-      questions.push(q);
+    for (let i = 0; i < 10; i++) {
+      const prefer = i % 2 === 0 ? "csv" : "unified";
+      let tries = 0;
+      let picked = null;
+      while (tries < 30) {
+        tries++;
+        const q = getRandomQuestion ? getRandomQuestion(subj, prefer) : null;
+        if (!q || !q.question_text) continue;
+        const key = q.question_text.trim().toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        picked = q;
+        break;
+      }
+      // Fallback: if preferred bank empty / small, take anything
+      if (!picked) {
+        const q = getRandomQuestion ? getRandomQuestion(subj) : null;
+        if (q) picked = q;
+      }
+      if (picked) questions.push(picked);
     }
 
     const duel = {
@@ -244,6 +250,11 @@ function sendQuestion(io, duel) {
         option_b: shuffled.option_b,
         option_c: shuffled.option_c,
         option_d: shuffled.option_d,
+        diagramUrl:
+          shuffled.diagramUrl || shuffled.diagram_url || shuffled.diagram || "",
+        diagram_url:
+          shuffled.diagramUrl || shuffled.diagram_url || shuffled.diagram || "",
+        source: shuffled.source || "",
       },
       expiresAt,
     });

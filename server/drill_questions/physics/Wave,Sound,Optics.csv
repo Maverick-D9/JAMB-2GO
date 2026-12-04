@@ -1,4 +1,4 @@
-question_text,option_a,option_b,option_c,option_d,correct,explanation
+question_text,option_a,option_b,option_c,option_d,correct,explanation,diagram_url
 "A wave is a disturbance that transfers","Matter","Energy","Mass","Force",B,"Waves transfer energy without transferring matter."
 "The S.I. unit of frequency is","Hertz","Second","Metre","Metre per second",A,"Frequency is measured in Hertz (Hz)."
 "One hertz is equal to","One cycle per second","One second per cycle","One metre per second","One wavelength per second",A,"1 Hz = 1 cycle/s."
@@ -58,3 +58,5 @@ question_text,option_a,option_b,option_c,option_d,correct,explanation
 "The frequency of a sound wave does not change when it travels from one medium to another, but its","Wavelength and speed change","Amplitude changes only","Pitch changes","Quality changes",A,"Frequency is constant; speed and wavelength change."
 "Diffraction of sound is more pronounced than diffraction of light because sound","Has a longer wavelength","Has a higher frequency","Travels faster","Is a longitudinal wave",A,"Longer wavelength means more diffraction."
 "Sound is a form of","Mechanical energy","Electrical energy","Chemical energy","Nuclear energy",A,"Sound is mechanical wave energy."
+
+"The diagram below shows two waveforms X and Y. If the frequency of X is 30 Hz, what is the frequency of Y?","12 Hz","19 Hz","60 Hz","75 Hz","D","In the same time interval, X completes 2 cycles while Y completes 5 cycles. So fY = (5/2) x fX = 2.5 x 30 = 75 Hz","https://prep50.sfo3.digitaloceanspaces.com/prep50/physics_image_021.png"

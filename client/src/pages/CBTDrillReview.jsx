@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import MathText from "../components/MathText.jsx";
 
 export default function CBTDrillReview() {
   const [data, setData] = useState({ questions: [], answers: {}, config: {} });
@@ -113,15 +114,12 @@ export default function CBTDrillReview() {
                   </span>
                 </div>
 
-                <div
-                  className="text-[17px] font-bold leading-[1.35] mb-4"
-                  dangerouslySetInnerHTML={{
-                    __html: q.question_text || q.question,
-                  }}
-                />
-                {q?.diagramUrl ? (
+                <div className="text-[17px] font-bold leading-[1.35] mb-4">
+                  <MathText text={q.question_text || q.question} />
+                </div>
+                {q?.diagramUrl || q?.diagram_url || q?.diagram ? (
                   <img
-                    src={q.diagramUrl}
+                    src={q.diagramUrl || q.diagram_url || q.diagram}
                     alt="Question diagram"
                     className="max-w-full max-h-[280px] rounded-xl border border-white/10 mx-auto object-contain bg-white p-2 mb-4"
                     onError={(e) => {
@@ -154,7 +152,9 @@ export default function CBTDrillReview() {
                         >
                           {k}
                         </div>
-                        <span className="pt-0.5">{val}</span>
+                        <span className="pt-0.5">
+                          <MathText text={val} />
+                        </span>
                         {isCorrectOpt && (
                           <span className="ml-auto text-emerald-400 font-black">
                             ✓
@@ -176,7 +176,7 @@ export default function CBTDrillReview() {
                       💡 EXPLANATION
                     </div>
                     <div className="text-[13px] leading-relaxed text-slate-200">
-                      {q.explanation}
+                      <MathText text={q.explanation} />
                     </div>
                   </div>
                 )}

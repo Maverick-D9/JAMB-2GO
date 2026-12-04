@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import ReviewFab from "../components/ReviewFab.jsx";
+import MathText from "../components/MathText.jsx";
 
 export default function CBTDrill() {
   const [questions, setQuestions] = useState([]);
@@ -92,7 +93,9 @@ export default function CBTDrill() {
 
   if (!loaded || !questions.length) return null;
   const q = questions[index];
-  const diagramSrc = q.diagramUrl || q.diagram_url || q.diagram || "";
+  const topicAsImage = q.topic && q.topic.startsWith("http") ? q.topic : "";
+  const diagramSrc =
+    q.diagramUrl || q.diagram_url || q.diagram || topicAsImage || "";
   const progress = ((index + 1) / questions.length) * 100;
   const formatTime = (s) =>
     `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -168,19 +171,17 @@ export default function CBTDrill() {
             >
               Q{index + 1} • {config?.topic?.toUpperCase()}
             </div>
-            <div
-              className="text-[19px] md:text-[22px] font-bold leading-[1.35] mb-7"
-              dangerouslySetInnerHTML={{
-                __html: q.question_text || q.question,
-              }}
-            />
+            <div className="text-[19px] md:text-[22px] font-bold leading-[1.35] mb-7">
+              <MathText text={q.question_text || q.question} />
+            </div>
             {diagramSrc ? (
               <img
                 src={diagramSrc}
                 alt="Question diagram"
                 className="max-w-full max-h-[280px] rounded-xl border border-white/10 mx-auto object-contain bg-white p-2 mb-7 -mt-2"
                 onError={(e) => {
-                  e.currentTarget.style.display = "none";
+                  console.log("DIAGRAM FAILED:", diagramSrc, q);
+                  e.currentTarget.style.border = "2px solid red";
                 }}
               />
             ) : null}
@@ -204,7 +205,7 @@ export default function CBTDrill() {
                     <span
                       className={`pt-1 leading-snug ${isSelected ? "font-black" : ""}`}
                     >
-                      {val}
+                      <MathText text={val} />
                     </span>
                   </button>
                 );

@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { VITALS } from "../config/vitals";
+import MathText from "../components/MathText";
 
 const API_BASE = VITALS.SYSTEM.API_BASE;
 const JAMB_MAX = VITALS.CBT?.JAMB_MAX_SCORE || 400;
@@ -448,7 +449,9 @@ export default function CBTExam() {
                   >
                     Q{currentIndex + 1}.
                   </span>
-                  {currentQ.question_text || currentQ.question}
+                  <MathText
+                    text={currentQ.question_text || currentQ.question}
+                  />
                 </div>
 
                 {(() => {
@@ -496,7 +499,7 @@ export default function CBTExam() {
                           {k}
                         </div>
                         <span className="text-[13px] sm:text-[14px] text-white leading-relaxed break-words">
-                          {val}
+                          <MathText text={val} />
                         </span>
                       </label>
                     );

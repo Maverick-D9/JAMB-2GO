@@ -22,6 +22,7 @@ import TextHype from "./components/TextHype.jsx";
 import DuelArena from "./pages/DuelArena";
 import UnifiedTest from "./unified/UnifiedTest";
 import UnifiedExam from "./unified/UnifiedExam";
+import MathText from "./components/MathText";
 function RankUpAnimation({ newRank, onClose }) {
   if (!newRank) return null;
 
@@ -2329,10 +2330,9 @@ export default function App() {
                 </span>
               </div>
               <div className="glass-card rounded-[28px] p-6 md:p-8">
-                <h2
-                  className="text-white text-[21px] md:text-[26px] font-[800] leading-[1.25] tracking-tight"
-                  dangerouslySetInnerHTML={{ __html: currentQ.question_text }}
-                />
+                <h2 className="text-white text-[21px] md:text-[26px] font-[800] leading-[1.25] tracking-tight">
+                  <MathText text={currentQ.question_text} />
+                </h2>
                 {(() => {
                   const diagramSrc = String(
                     currentQ?.diagramUrl ||
@@ -2392,7 +2392,7 @@ export default function App() {
                           {o.k}
                         </span>
                         <span className="text-[15px] md:text-[16px] font-semibold tracking-wide flex-1">
-                          {o.v}
+                          <MathText text={o.v} />
                         </span>
                         {isCorrect && feedback && (
                           <span className="ml-auto text-[22px]">✨</span>

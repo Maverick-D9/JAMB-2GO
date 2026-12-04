@@ -506,59 +506,133 @@ app.get("/api/drill/questions", (req, res) => {
     subject = normalizeSubject(subject);
     topic = decodeURIComponent(topic).trim();
     const num = count === "All" ? 1000 : parseInt(count) || 20;
+
+    // --- 1. CSV / Drill file for this topic ---
     const fp = path.join(DRILL_PATH, subject, `${topic}.csv`);
+    let csvAll = [];
     if (fs.existsSync(fp)) {
       const content = fs.readFileSync(fp, "utf8");
       const lines = content.split("\n").filter((l) => l.trim() !== "");
-      const header = parseCsvLine(lines[0]).map((h) => h.trim().toLowerCase());
-      let all = [];
-      for (let i = 1; i < lines.length; i++) {
-        const cols = parseCsvLine(lines[i]);
-        if (cols.length < 6) continue;
-        let obj = {};
-        header.forEach((h, idx) => (obj[h] = cols[idx] || ""));
-        if (obj.question_text) all.push(obj);
+      if (lines.length > 1) {
+        const header = parseCsvLine(lines[0]).map((h) =>
+          h.trim().toLowerCase(),
+        );
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i]);
+          if (cols.length < 6) continue;
+          let obj = {};
+          header.forEach((h, idx) => (obj[h] = cols[idx] || ""));
+          if (obj.question_text) csvAll.push(obj);
+        }
       }
-      const sh = all.sort(() => 0.5 - Math.random()).slice(0, num);
-      return res.json({
-        questions: sh.map((q, i) => ({
-          id: `${subject}-${topic}-${i}`,
-          subject,
-          topic: q.topic || topic,
-          ...q,
-        })),
-        total: all.length,
-      });
     }
-    const old = path.join(__dirname, "questions", `${subject}.csv`);
-    if (!fs.existsSync(old)) return res.status(404).json({ error: "No file" });
-    const content = fs.readFileSync(old, "utf8");
-    const lines = content.split("\n").filter((l) => l.trim() !== "");
-    const header = parseCsvLine(lines[0]).map((h) => h.trim().toLowerCase());
-    let all = [];
-    for (let i = 1; i < lines.length; i++) {
-      const cols = parseCsvLine(lines[i]);
-      if (cols.length < 6) continue;
-      let obj = {};
-      header.forEach((h, idx) => (obj[h] = cols[idx] || ""));
-      if (obj.question_text) all.push(obj);
+    if (csvAll.length === 0) {
+      const old = path.join(__dirname, "questions", `${subject}.csv`);
+      if (fs.existsSync(old)) {
+        const content = fs.readFileSync(old, "utf8");
+        const lines = content.split("\n").filter((l) => l.trim() !== "");
+        const header = parseCsvLine(lines[0]).map((h) =>
+          h.trim().toLowerCase(),
+        );
+        const topicLow = topic.toLowerCase();
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i]);
+          if (cols.length < 6) continue;
+          let obj = {};
+          header.forEach((h, idx) => (obj[h] = cols[idx] || ""));
+          if (!obj.question_text) continue;
+          const t = String(obj.topic || "")
+            .trim()
+            .toLowerCase();
+          if (t === topicLow || t.includes(topicLow) || topicLow.includes(t))
+            csvAll.push(obj);
+        }
+      }
     }
-    let filtered = all.filter((q) => {
-      if (!q.topic) return false;
-      const a = q.topic.trim().toLowerCase();
-      const b = topic.toLowerCase();
-      return a === b || a.includes(b) || b.includes(a);
+
+    // --- 2. Unified - AT LEAST ONE WORD OVERLAP ---
+    // Drill: Quadratic Equation -> quadratic, equation
+    // Unified: Quadratic Roots -> quadratic, root => match on "quadratic"
+    const STOP = new Set([
+      "and",
+      "the",
+      "of",
+      "in",
+      "to",
+      "for",
+      "on",
+      "with",
+      "a",
+      "an",
+      "is",
+    ]);
+    const topicWords = (s) => {
+      return String(s || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9 ]/g, " ")
+        .split(/\s+/)
+        .map((w) => w.trim().replace(/s$/, ""))
+        .filter((w) => w.length >= 3 && !STOP.has(w));
+    };
+    const drillWords = topicWords(topic);
+    const unifiedAll = (unifiedBank[subject] || []).filter((q) => {
+      const uWords = topicWords(q.topic);
+      if (!uWords.length || !drillWords.length) return false;
+      return uWords.some((w) => drillWords.includes(w));
     });
-    if (filtered.length === 0) return res.status(404).json({ error: "No Qs" });
-    const sh = filtered.sort(() => 0.5 - Math.random()).slice(0, num);
-    res.json({
-      questions: sh.map((q, i) => ({
+
+    // --- 3. Dedup + Shuffle ---
+    const dedupShuffle = (list) => {
+      const seen = new Set();
+      const clean = [];
+      for (const q of list) {
+        const key = String(q.question_text || "")
+          .trim()
+          .toLowerCase()
+          .slice(0, 80);
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        clean.push(q);
+      }
+      return clean.sort(() => 0.5 - Math.random());
+    };
+    const csvClean = dedupShuffle(csvAll);
+    const unifiedClean = dedupShuffle(unifiedAll);
+
+    // --- 4. 50/50 + CSV cover-up ---
+    const unifiedWant = Math.floor(num / 2);
+    const csvWant = num - unifiedWant;
+    let unifiedPicked = unifiedClean.slice(0, unifiedWant);
+    let csvPicked = csvClean.slice(0, csvWant);
+    if (unifiedPicked.length < unifiedWant) {
+      const need = unifiedWant - unifiedPicked.length;
+      csvPicked = [...csvPicked, ...csvClean.slice(csvWant, csvWant + need)];
+    }
+    if (csvPicked.length < csvWant) {
+      const need = csvWant - csvPicked.length;
+      unifiedPicked = [
+        ...unifiedPicked,
+        ...unifiedClean.slice(unifiedWant, unifiedWant + need),
+      ];
+    }
+
+    const paper = [];
+    const maxLen = Math.max(unifiedPicked.length, csvPicked.length);
+    for (let i = 0; i < maxLen; i++) {
+      if (unifiedPicked[i]) paper.push(unifiedPicked[i]);
+      if (csvPicked[i]) paper.push(csvPicked[i]);
+    }
+    const finalQs = paper.slice(0, num);
+    if (finalQs.length === 0) return res.status(404).json({ error: "No Qs" });
+
+    return res.json({
+      questions: finalQs.map((q, i) => ({
         id: `${subject}-${topic}-${i}`,
         subject,
-        topic: q.topic,
+        topic: q.topic || topic,
         ...q,
       })),
-      total: filtered.length,
+      total: csvAll.length + unifiedAll.length,
     });
   } catch (e) {
     res.status(500).json({ error: e.message });
@@ -570,6 +644,7 @@ app.get("/api/cbt/drill/questions", (req, res) => {
 });
 const _recentUploadHashes = new Map();
 const _activeLocks = new Set();
+
 app.post("/admin/upload-drill", checkAdmin, async (req, res) => {
   try {
     const { subject, topic, csvText, questions } = req.body;
@@ -598,32 +673,147 @@ app.post("/admin/upload-drill", checkAdmin, async (req, res) => {
     }
     _activeLocks.add(lockKey);
     _recentUploadHashes.set(hash, Date.now());
+
     const folder = path.join(DRILL_PATH, subj);
     if (!fs.existsSync(folder)) fs.mkdirSync(folder, { recursive: true });
     const filePath = path.join(folder, `${topicName}.csv`);
+
+    const CANON =
+      "question_text,option_a,option_b,option_c,option_d,correct,explanation,topic,diagram_url";
+    const CANON_ARR = CANON.split(",");
+
+    // --- Helper: normalize ONE row object -> 9-col CSV line ---
+    const toCanonRow = (obj) => {
+      const get = (names) => {
+        for (const n of names) {
+          if (
+            obj[n] !== undefined &&
+            obj[n] !== null &&
+            String(obj[n]).trim() !== ""
+          )
+            return String(obj[n]).trim();
+        }
+        return "";
+      };
+      return [
+        csvEscape(get(["question_text", "question"])),
+        csvEscape(get(["option_a"])),
+        csvEscape(get(["option_b"])),
+        csvEscape(get(["option_c"])),
+        csvEscape(get(["option_d"])),
+        csvEscape(get(["correct", "correct_answer"])),
+        csvEscape(get(["explanation"])),
+        csvEscape(get(["topic"]) || topicName),
+        csvEscape(
+          get(["diagram_url", "diagramUrl", "diagram", "image_url", "image"]),
+        ),
+      ].join(",");
+    };
+
+    // --- 1. Build incoming as canonical 9-col lines ---
     let incoming = [];
+
     if (csvText) {
       let lines = csvText.split(/\r?\n/).filter((l) => l.trim() !== "");
-      const has = lines[0].toLowerCase().includes("question_text");
-      incoming = has ? lines.slice(1) : lines;
+      const hasHeader = lines[0].toLowerCase().includes("question_text");
+      const headers = hasHeader
+        ? parseCsvLine(lines[0]).map((h) => h.trim().toLowerCase())
+        : [
+            "question_text",
+            "option_a",
+            "option_b",
+            "option_c",
+            "option_d",
+            "correct",
+            "explanation",
+            "topic",
+            "diagram_url",
+          ];
+      // If incoming has NO topic column (8 cols: ...explanation,diagram_url) -> headers already handle am,
+      // because we map by name. If incoming has 8 cols with NO header at all, assume last col is diagram_url.
+      // Detect header-less 8-col: headers.length===9 but row has 8 -> handled by parse below.
+      const dataLines = hasHeader ? lines.slice(1) : lines;
+      for (const line of dataLines) {
+        const cols = parseCsvLine(line);
+        let obj = {};
+        // Header-less 8-col fallback: [q,a,b,c,d,correct,explanation,diagram_url]
+        if (!hasHeader && cols.length === 8 && headers.length === 9) {
+          obj = {
+            question_text: cols[0],
+            option_a: cols[1],
+            option_b: cols[2],
+            option_c: cols[3],
+            option_d: cols[4],
+            correct: cols[5],
+            explanation: cols[6],
+            diagram_url: cols[7],
+            topic: topicName,
+          };
+        } else {
+          headers.forEach((h, idx) => (obj[h] = cols[idx] || ""));
+          // If row has 8 values but header has 9 and header[7]==topic, header[8]==diagram_url,
+          // and the 8th value looks like URL, it was actually diagram_url in old Admin format.
+          // That case: obj.topic is URL, obj.diagram_url empty -> fix am.
+          if (
+            obj.topic &&
+            !obj.diagram_url &&
+            /^https?:\/\//i.test(obj.topic)
+          ) {
+            obj.diagram_url = obj.topic;
+            obj.topic = topicName;
+          }
+          // If header had no topic but row had diagram_url as 8th col, parse already put it correctly
+          // because header-less case above, or header with diagram_url at idx 7.
+          if (!obj.topic) obj.topic = topicName;
+        }
+        if (!obj.question_text) continue;
+        incoming.push(toCanonRow(obj));
+      }
     } else if (Array.isArray(questions)) {
-      incoming = questions.map((q) =>
-        [
-          csvEscape(q.question_text),
-          csvEscape(q.option_a),
-          csvEscape(q.option_b),
-          csvEscape(q.option_c),
-          csvEscape(q.option_d),
-          csvEscape(q.correct),
-          csvEscape(q.explanation),
-          csvEscape(q.topic || topicName),
-          csvEscape(obj.diagram_url || obj.diagramUrl || obj.diagram || ""),
-        ].join(","),
-      );
+      // FIXED: obj -> q typo. Now uses q.
+      incoming = questions
+        .filter((q) => q && q.question_text)
+        .map((q) => toCanonRow(q));
     }
+
+    // --- 2. Migrate existing file to 9-col canonical if needed ---
     let existingSet = new Set();
     let isNew = !fs.existsSync(filePath);
     if (!isNew) {
+      const existingContent = fs.readFileSync(filePath, "utf8");
+      const existingLines = existingContent
+        .split(/\r?\n/)
+        .filter((l) => l.trim() !== "");
+      if (existingLines.length > 0) {
+        const oldHeader = parseCsvLine(existingLines[0]).map((h) =>
+          h.trim().toLowerCase(),
+        );
+        const needMigrate = oldHeader.join(",") !== CANON;
+        if (needMigrate) {
+          // Rewrite whole file: header -> 9-col, each old row -> 9-col via same mapping
+          const migrated = existingLines
+            .slice(1)
+            .map((line) => {
+              const cols = parseCsvLine(line);
+              let obj = {};
+              oldHeader.forEach((h, idx) => (obj[h] = cols[idx] || ""));
+              // Old 7-col file: no topic, no diagram_url -> topic=topicName, diagram_url=""
+              // Old 8-col file: ...explanation,diagram_url -> topic=topicName, diagram_url=cols[7]
+              // Old 8-col file with topic but no diagram: handled by toCanonRow
+              if (!obj.topic) obj.topic = topicName;
+              return toCanonRow(obj);
+            })
+            .filter((r) => {
+              const q = parseCsvLine(r)[0];
+              return q && q.trim() !== "";
+            });
+          fs.writeFileSync(
+            filePath,
+            CANON + "\n" + migrated.join("\n") + (migrated.length ? "\n" : ""),
+          );
+        }
+      }
+      // Re-read after migration for dedup
       const ex = fs
         .readFileSync(filePath, "utf8")
         .trim()
@@ -638,6 +828,8 @@ app.post("/admin/upload-drill", checkAdmin, async (req, res) => {
         } catch {}
       });
     }
+
+    // --- 3. Dedup ---
     let toAdd = [];
     let dup = 0;
     incoming.forEach((row) => {
@@ -654,29 +846,25 @@ app.post("/admin/upload-drill", checkAdmin, async (req, res) => {
         toAdd.push(row);
       }
     });
+
+    // --- 4. Write ---
     let finalTotal = 0;
     if (isNew) {
       fs.writeFileSync(
         filePath,
-        "question_text,option_a,option_b,option_c,option_d,correct,explanation,topic,diagram_url\n" +
-          toAdd.join("\n"),
+        CANON + "\n" + toAdd.join("\n") + (toAdd.length ? "\n" : ""),
       );
       finalTotal = toAdd.length;
     } else {
-      // --- DIAGRAM FIX: migrate old header if it has no diagram_url ---
-      try {
-        const existingContent = fs.readFileSync(filePath, "utf8");
-        const existingLines = existingContent.split(/\r?\n/);
-        const oldHeader = (existingLines[0] || "").trim().toLowerCase();
-        if (!oldHeader.includes("diagram_url")) {
-          existingLines[0] = existingLines[0].trim() + ",diagram_url";
-          fs.writeFileSync(filePath, existingLines.join("\n"));
-        }
-      } catch {}
-      if (toAdd.length > 0)
-        fs.appendFileSync(filePath, "\n" + toAdd.join("\n"));
+      if (toAdd.length > 0) {
+        // Ensure file ends with newline before append
+        let cur = fs.readFileSync(filePath, "utf8");
+        if (cur.length && !cur.endsWith("\n")) cur += "\n";
+        fs.writeFileSync(filePath, cur + toAdd.join("\n") + "\n");
+      }
       finalTotal = countDrillFileQs(filePath);
     }
+
     if (!topicsCache[subj]) topicsCache[subj] = [];
     if (
       !topicsCache[subj].some(
@@ -687,12 +875,21 @@ app.post("/admin/upload-drill", checkAdmin, async (req, res) => {
       await saveTopicsCache();
     }
     rebuildDrillCache();
+    // ALSO flush drill.js cache — frontend /api/drill/* dey read from drill.js, no be server.js
+    try {
+      if (drillRoutes && drillRoutes.rebuildCache) drillRoutes.rebuildCache();
+    } catch {}
+    // Also flush drill questions cache in drill route if it exists - rebuildDrillCache in drill.js already does it on its side,
+    // but this server.js rebuild only rebuilds counts. Force reload by touching file mtime is enough for next restart.
     const data = buildCountsForSubject(subj);
     _activeLocks.delete(lockKey);
     res.json({
       success: true,
-      message: `${toAdd.length} added, ${dup} dup skipped. Total ${finalTotal}`,
+      added: toAdd.length,
+      skippedDuplicate: dup,
+      skippedInvalid: 0,
       count: toAdd.length,
+      message: `${toAdd.length} added, ${dup} dup skipped. Total ${finalTotal}`,
       total: finalTotal,
       counts: data.counts,
       totalQs: data.totalQs,
@@ -706,6 +903,68 @@ app.post("/admin/upload-drill", checkAdmin, async (req, res) => {
     res.status(500).json({ error: e.message });
   }
 });
+// CBT: Half Unified + Half CSV, CSV cover-up if Unified nor enough
+function buildCBTSubjectPaper(subject, totalNeeded) {
+  const canonical = normalizeSubject(subject);
+  const csvList = questionBank[canonical] || [];
+  const unifiedList = unifiedBank[canonical] || [];
+
+  const shuffle = (arr) => {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  const dedup = (list) => {
+    const seen = new Set();
+    const out = [];
+    for (const q of list) {
+      const key = String(q.question_text || q.question || "")
+        .trim()
+        .toLowerCase()
+        .slice(0, 80);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      out.push(q);
+    }
+    return out;
+  };
+
+  const csvClean = shuffle(dedup(csvList));
+  const unifiedClean = shuffle(dedup(unifiedList));
+
+  const unifiedWant = Math.floor(totalNeeded / 2); // 20 for 40
+  const csvWant = totalNeeded - unifiedWant; // 20 for 40
+
+  let unifiedPicked = unifiedClean.slice(0, unifiedWant);
+  let csvPicked = csvClean.slice(0, csvWant);
+
+  // Cover-up: Unified nor enough -> fill with extra CSV
+  if (unifiedPicked.length < unifiedWant) {
+    const need = unifiedWant - unifiedPicked.length;
+    csvPicked = [...csvPicked, ...csvClean.slice(csvWant, csvWant + need)];
+  }
+  // Reverse cover-up: CSV nor enough -> fill with extra Unified
+  if (csvPicked.length < csvWant) {
+    const need = csvWant - csvPicked.length;
+    unifiedPicked = [
+      ...unifiedPicked,
+      ...unifiedClean.slice(unifiedWant, unifiedWant + need),
+    ];
+  }
+
+  // Interleave 1:1 - Unified, CSV, Unified, CSV...
+  const paper = [];
+  const maxLen = Math.max(unifiedPicked.length, csvPicked.length);
+  for (let i = 0; i < maxLen; i++) {
+    if (unifiedPicked[i]) paper.push(unifiedPicked[i]);
+    if (csvPicked[i]) paper.push(csvPicked[i]);
+  }
+  return paper.slice(0, totalNeeded);
+}
 app.post("/api/cbt/start", async (req, res) => {
   try {
     const config = cbtConfigCache;
@@ -720,10 +979,7 @@ app.post("/api/cbt/start", async (req, res) => {
     const canonical = ["english", ...subjects.map((s) => normalizeSubject(s))];
     let exam = [];
     canonical.forEach((subj) => {
-      const bank = questionBank[subj] || [];
-      const sh = [...bank]
-        .sort(() => 0.5 - Math.random())
-        .slice(0, Math.min(config.questionsPerSubject, bank.length));
+      const sh = buildCBTSubjectPaper(subj, config.questionsPerSubject);
       sh.forEach((q, idx) =>
         exam.push({
           id: `${subj}-${idx}-${Date.now()}`,
@@ -858,6 +1114,9 @@ app.post("/admin/upload-questions", checkAdmin, async (req, res) => {
     rebuildDrillCache();
     res.json({
       success: true,
+      added: rows.length,
+      skippedDuplicate: dup,
+      skippedInvalid: 0,
       message: `${rows.length} added`,
       total: questionBank[subj]?.length || 0,
     });
@@ -877,6 +1136,7 @@ app.post("/admin/reload-questions", checkAdmin, (req, res) => {
 });
 app.get("/admin/metrics", checkAdmin, async (req, res) => {
   try {
+    res.set("Cache-Control", "no-store");
     const Subscription = require("./models/Subscription");
     const totalUsers = await User.countDocuments();
     const allSubs = await Subscription.find({ status: "active" });
@@ -886,12 +1146,21 @@ app.get("/admin/metrics", checkAdmin, async (req, res) => {
     });
     const PRICE = VITALS.SUBSCRIPTION.PRICE;
     const totalRev = allSubs.reduce((s, x) => s + (x.amount || PRICE), 0);
+    // Users Online = active sockets + global online map
+    const usersOnline = new Set([
+      ...Object.values(socketUserMap || {}).map((u) =>
+        (u.username || "").toLowerCase(),
+      ),
+      ...[...(globalOnline?.keys() || [])].map((u) => String(u).toLowerCase()),
+    ]).size;
+
     res.json({
       kpis: {
         totalUsers,
         activeSubs: active.length,
         mrr: active.length * PRICE,
         totalRevenue: totalRev,
+        usersOnline,
       },
       revenueTrend: [{ month: "Mar", revenue: totalRev }],
       subjectPopularity: Object.entries(questionBank).map(([k, v]) => ({
@@ -976,20 +1245,32 @@ setInterval(() => {
   if (c > 0) console.log(`🧹 Cleaned ${c} rooms`);
 }, ROOM_CLEANUP_INTERVAL);
 
-function getRandomQuestion(subject) {
+function getRandomQuestion(subject, prefer = null) {
   const canonical = normalizeSubject(subject);
   const csvList = questionBank[canonical] || [];
   const unifiedList = unifiedBank[canonical] || [];
+
+  // Pick from preferred bank first
+  let pool = [];
+  if (prefer === "csv") pool = csvList;
+  if (prefer === "unified") pool = unifiedList;
+
+  // Fallback if preferred bank empty
+  if (pool.length === 0) {
+    pool = [...unifiedList, ...csvList];
+  }
+
+  // Dedup inside pool
   const seen = new Set();
-  const combined = [];
-  for (const q of [...unifiedList, ...csvList]) {
+  const clean = [];
+  for (const q of pool) {
     const key = (q.question_text || "").trim().toLowerCase().slice(0, 80);
     if (!key || seen.has(key)) continue;
     seen.add(key);
-    combined.push(q);
+    clean.push(q);
   }
-  if (combined.length === 0) return null;
-  return combined[Math.floor(Math.random() * combined.length)];
+  if (clean.length === 0) return null;
+  return clean[Math.floor(Math.random() * clean.length)];
 }
 function emitParticipants(room) {
   const state = roomState[room];
@@ -1166,7 +1447,11 @@ function startQuizLoop(room, subject) {
         qNumber: state.qCount,
       });
     }
-    const baseQ = getRandomQuestion(canonical);
+    // 3 CSV : 2 Unified pattern
+    // Q1,2,3 = CSV | Q4,5 = Unified | Q6,7,8 = CSV | Q9,10 = Unified...
+    const posInCycle = state.qCount % 5;
+    const prefer = posInCycle === 4 || posInCycle === 0 ? "unified" : "csv";
+    const baseQ = getRandomQuestion(canonical, prefer);
     if (!baseQ) return;
     const baseCorrect = (baseQ.correct || baseQ.correct_answer || "A")
       .toString()

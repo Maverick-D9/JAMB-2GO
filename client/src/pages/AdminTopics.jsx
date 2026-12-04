@@ -86,6 +86,11 @@ export default function AdminTopics() {
   };
 
   const upload = async () => {
+    if (uploadTopic && uploadTopic.startsWith("http")) {
+      return setMsg(
+        "❌ Topic no fit be link — select 'Topic' pill, no be diagram link",
+      );
+    }
     // HARD LOCK - this is the fix for double toast
     if (uploadingRef.current || uploading) return;
     if (!csvText.trim()) return setMsg("❌ Paste CSV first");
@@ -98,34 +103,28 @@ export default function AdminTopics() {
     let finalCsv = csvText;
     if (diagramUrl.trim()) {
       const lines = csvText.trim().split("\n");
-      const header = lines[0];
-      if (!header.toLowerCase().includes("diagram_url")) {
-        lines[0] = header.trim() + ",diagram_url";
+      const headerCols = lines[0].split(",").map((h) => h.trim().toLowerCase());
+      const idx = headerCols.indexOf("diagram_url");
+
+      if (idx === -1) {
+        // CSV no get diagram_url — add am
+        lines[0] = lines[0].trim() + ",diagram_url";
         for (let i = 1; i < lines.length; i++) {
           if (lines[i].trim())
             lines[i] = lines[i].trim() + "," + diagramUrl.trim();
         }
-        finalCsv = lines.join("\n");
       } else {
-        // FIX: header already get diagram_url but row empty -> fill am
+        // CSV already get diagram_url — overwrite am for every row
         for (let i = 1; i < lines.length; i++) {
           if (!lines[i].trim()) continue;
-          // row ends with , or ," or ,""
-          if (
-            lines[i].trim().endsWith(",") ||
-            lines[i].trim().endsWith(',""') ||
-            lines[i].trim().endsWith(',""')
-          ) {
-            let row = lines[i].trim();
-            if (row.endsWith(",")) row = row + `"${diagramUrl.trim()}"`;
-            else if (row.endsWith(',""'))
-              row = row.slice(0, -3) + `,"${diagramUrl.trim()}"`;
-            lines[i] = row;
-          }
+          const cols = lines[i].split(",");
+          cols[idx] = diagramUrl.trim();
+          lines[i] = cols.join(",");
         }
-        finalCsv = lines.join("\n");
       }
+      finalCsv = lines.join("\n");
     }
+
     try {
       const res = await fetch(`${API}/admin/upload-drill`, {
         method: "POST",

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import io from "socket.io-client";
 import { motion, AnimatePresence } from "framer-motion";
 import { VITALS } from "../config/vitals";
+import MathText from "../components/MathText";
 
 const socket = io.connect(VITALS.SYSTEM.API_BASE);
 
@@ -905,8 +906,15 @@ export default function DuelArena() {
               border: "1px solid rgba(255,255,255,0.1)",
             }}
           >
+            {q?.diagramUrl ? (
+              <img
+                src={q.diagramUrl}
+                alt="diagram"
+                className="w-full max-h-[220px] object-contain rounded-xl bg-white p-2 mb-3"
+              />
+            ) : null}
             <div className="text-white font-extrabold text-[16px] leading-6">
-              {q?.question_text}
+              <MathText text={q?.question_text} />
             </div>
             <div className="grid gap-2 mt-4">
               {opts.map((o) => (
@@ -917,7 +925,8 @@ export default function DuelArena() {
                   disabled={!!selected}
                   className={`text-left p-4 rounded-[14px] border text-[13px] font-bold ${selected === o.k ? (feedback?.isCorrect ? "bg-emerald-500/20 border-emerald-400 text-white" : "bg-red-500/20 border-red-400 text-white") : "bg-[#0F172A]/80 border-white/10 text-slate-200"}`}
                 >
-                  <b className="text-sky-400 mr-2">{o.k}.</b> {o.v}
+                  <b className="text-sky-400 mr-2">{o.k}.</b>{" "}
+                  <MathText text={o.v} />
                 </motion.button>
               ))}
             </div>

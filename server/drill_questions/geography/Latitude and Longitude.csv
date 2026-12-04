@@ -1,0 +1,102 @@
+question_text,option_a,option_b,option_c,option_d,correct,explanation,topic,diagram_url
+What is latitude?,The angular distance of a place north or south of the equator,The angular distance of a place east or west of the Prime Meridian,The height of a place above sea level,The distance of a place from the North Pole in kilometres,A,Latitude measures how far north or south a place is from the equator.,General
+What is longitude?,The angular distance of a place east or west of the Prime Meridian,The angular distance of a place north or south of the equator,The temperature of a place,The height of a place above sea level,A,Longitude measures how far east or west a place is from the Prime Meridian.,General
+The equator is at what latitude?,0 degrees,23.5 degrees North,66.5 degrees North,90 degrees North,A,The equator is 0 degrees latitude.,General
+The Prime Meridian is at what longitude?,0 degrees,90 degrees East,180 degrees,23.5 degrees West,A,The Prime Meridian is 0 degrees longitude.,General
+Which line divides the earth into Northern and Southern Hemispheres?,Equator,Prime Meridian,Tropic of Cancer,International Date Line,A,The equator divides the earth into Northern and Southern Hemispheres.,General
+Which line divides the earth into Eastern and Western Hemispheres?,Prime Meridian,Equator,Tropic of Capricorn,Antarctic Circle,A,The Prime Meridian together with 180 degrees divides the earth into Eastern and Western Hemispheres.,General
+What is the latitude of the Tropic of Cancer?,23.5 degrees North,23.5 degrees South,66.5 degrees North,66.5 degrees South,A,The Tropic of Cancer is at 23.5 degrees North.,General
+What is the latitude of the Tropic of Capricorn?,23.5 degrees South,23.5 degrees North,66.5 degrees South,90 degrees South,A,The Tropic of Capricorn is at 23.5 degrees South.,General
+What is the latitude of the Arctic Circle?,66.5 degrees North,23.5 degrees North,66.5 degrees South,90 degrees North,A,The Arctic Circle is at 66.5 degrees North.,General
+What is the latitude of the Antarctic Circle?,66.5 degrees South,23.5 degrees South,66.5 degrees North,90 degrees South,A,The Antarctic Circle is at 66.5 degrees South.,General
+What is the latitude of the North Pole?,90 degrees North,66.5 degrees North,0 degrees,23.5 degrees North,A,The North Pole is at 90 degrees North.,General
+What is the latitude of the South Pole?,90 degrees South,66.5 degrees South,0 degrees,23.5 degrees South,A,The South Pole is at 90 degrees South.,General
+How many degrees of latitude are there from the equator to each pole?,90 degrees,180 degrees,360 degrees,45 degrees,A,There are 90 degrees of latitude from the equator to each pole.,General
+How many degrees of longitude are there in total around the earth?,360 degrees,180 degrees,90 degrees,270 degrees,A,There are 360 degrees of longitude around the earth.,General
+What is the longitude of the International Date Line approximately?,180 degrees,0 degrees,90 degrees East,90 degrees West,A,The International Date Line is approximately 180 degrees longitude.,General
+Which town is the Prime Meridian named after?,Greenwich,Paris,London,New York,A,The Prime Meridian passes through Greenwich in London.,General
+In which country is Greenwich located?,England,France,Ghana,Nigeria,A,Greenwich is in England.,General
+A place on 10 degrees North is in which hemisphere?,Northern Hemisphere,Southern Hemisphere,Eastern Hemisphere,Western Hemisphere,A,A place north of the equator is in the Northern Hemisphere.,General
+A place on 15 degrees South is in which hemisphere?,Southern Hemisphere,Northern Hemisphere,Eastern Hemisphere,Western Hemisphere,A,A place south of the equator is in the Southern Hemisphere.,General
+A place on 30 degrees East is in which hemisphere?,Eastern Hemisphere,Western Hemisphere,Northern Hemisphere,Southern Hemisphere,A,A place east of the Prime Meridian is in the Eastern Hemisphere.,General
+A place on 45 degrees West is in which hemisphere?,Western Hemisphere,Eastern Hemisphere,Northern Hemisphere,Southern Hemisphere,A,A place west of the Prime Meridian is in the Western Hemisphere.,General
+What are parallels of latitude also called?,Parallels,Meridians,Great circles,Small circles,A,Lines of latitude are called parallels because they are parallel to each other.,General
+What are lines of longitude also called?,Meridians,Parallels,Contours,Isobars,A,Lines of longitude are called meridians.,General
+Which of these is a great circle?,Equator,Tropic of Cancer,Tropic of Capricorn,Arctic Circle,A,The equator is a great circle. Other parallels are small circles.,General
+All meridians are what type of circles?,Great circles,Small circles,Parallels,Contours,A,All meridians are great circles passing through the poles.,General
+What is the approximate distance of 1 degree of latitude in kilometres?,111 km,100 km,60 km,180 km,A,One degree of latitude is approximately 111 km.,General
+How many minutes make 1 degree of latitude?,60 minutes,15 minutes,4 minutes,30 minutes,A,One degree is divided into 60 minutes.,General
+How many seconds make 1 minute of latitude?,60 seconds,15 seconds,4 seconds,30 seconds,A,One minute is divided into 60 seconds.,General
+How much time difference does 1 degree of longitude represent?,4 minutes,15 minutes,1 hour,60 minutes,A,One degree of longitude equals 4 minutes of time difference.,General
+How many degrees of longitude equal 1 hour of time difference?,15 degrees,4 degrees,60 degrees,30 degrees,A,15 degrees of longitude equal 1 hour.,General
+If it is 12 noon at Greenwich, what is the time at 15 degrees East?,1 pm,11 am,12 noon,3 pm,A,15 degrees East is 1 hour ahead of Greenwich.,General
+A place is 45 degrees East of Greenwich. How many hours ahead is it?,3 hours,2 hours,4 hours,1 hour,A,45 divided by 15 equals 3 hours ahead.,General
+A place is 60 degrees West of Greenwich. How many hours behind is it?,4 hours,3 hours,2 hours,6 hours,A,60 divided by 15 equals 4 hours behind.,General
+Which instrument is used to find latitude and longitude on a map?,Grid reference,Compass,Thermometer,Barometer,A,Grid references use latitude and longitude to locate places.,General
+What is the latitude of Lagos approximately?,6 degrees North,10 degrees South,15 degrees North,3 degrees South,A,Lagos is approximately on latitude 6 degrees North.,General
+What is the longitude of Lagos approximately?,3 degrees East,6 degrees North,10 degrees West,8 degrees East,A,Lagos is approximately on longitude 3 degrees East.,General
+Nigeria is located between which latitudes approximately?,4 degrees North and 14 degrees North,4 degrees South and 14 degrees South,0 degrees and 10 degrees South,10 degrees North and 20 degrees South,A,Nigeria lies between about 4 degrees North and 14 degrees North.,General
+Nigeria is located between which longitudes approximately?,3 degrees East and 15 degrees East,3 degrees West and 15 degrees West,0 degrees and 10 degrees West,10 degrees East and 20 degrees East,A,Nigeria lies between about 3 degrees East and 15 degrees East.,General
+Which latitude passes through the middle of Nigeria approximately?,9 degrees North,4 degrees South,15 degrees North,0 degrees,A,About latitude 9 degrees North passes through central Nigeria.,General
+The sun is overhead at the equator at what time of the year?,At the equinoxes,At the solstices,Only in June,Only in December,A,The sun is overhead at the equator at the March and September equinoxes.,General
+The sun is overhead at the Tropic of Cancer on which date?,21 June,21 December,21 March,21 September,A,The sun is overhead at the Tropic of Cancer on 21 June.,General
+The sun is overhead at the Tropic of Capricorn on which date?,21 December,21 June,21 March,21 September,A,The sun is overhead at the Tropic of Capricorn on 21 December.,General
+What is the maximum latitude a place can have?,90 degrees,180 degrees,360 degrees,45 degrees,A,Latitude ranges from 0 to 90 degrees north or south.,General
+What is the maximum longitude a place can have?,180 degrees,90 degrees,360 degrees,270 degrees,A,Longitude ranges from 0 to 180 degrees east or west.,General
+Lines of latitude are parallel to each other. True or False?,True,False,Only at the equator,Only at the poles,A,Parallels of latitude never meet.,General
+Lines of longitude meet at the poles. True or False?,True,False,Only at the equator,Only at Greenwich,A,All meridians converge at the North and South Poles.,General
+Which is longer, a degree of longitude at the equator or at 60 degrees North?,At the equator,At 60 degrees North,They are equal,At the poles,A,A degree of longitude is longest at the equator and shortens towards the poles.,General
+At the poles, what is the length of a degree of longitude?,0 km,111 km,60 km,90 km,A,At the poles all meridians meet so a degree of longitude is 0 km.,General
+What is the angular distance between the equator and the Tropic of Cancer?,23.5 degrees,66.5 degrees,90 degrees,45 degrees,A,The Tropic of Cancer is 23.5 degrees from the equator.,General
+What is the angular distance between the Tropic of Cancer and the Arctic Circle?,43 degrees,23.5 degrees,66.5 degrees,90 degrees,A,66.5 minus 23.5 equals 43 degrees.,General
+If two places are on the same meridian, they have the same what?,Longitude,Latitude,Climate,Temperature,A,Places on the same meridian share the same longitude.,General
+If two places are on the same parallel, they have the same what?,Latitude,Longitude,Time,Altitude,A,Places on the same parallel share the same latitude.,General
+Places on the same longitude have the same what?,Local time,Climate,Latitude,Season,A,Places on the same longitude have the same local time.,General
+Places on the same latitude generally have similar what?,Climate,Local time,Longitude,Altitude,A,Places on the same latitude receive similar amounts of sunshine and have similar climates.,General
+Which hemisphere is Australia mostly in?,Southern and Eastern,Southern and Western,Northern and Eastern,Northern and Western,A,Australia is in the Southern and Eastern Hemispheres.,General
+Which hemisphere is North America mostly in?,Northern and Western,Northern and Eastern,Southern and Western,Southern and Eastern,A,North America is in the Northern and Western Hemispheres.,General
+Which hemisphere is Brazil mostly in?,Southern and Western,Northern and Eastern,Northern and Western,Southern and Eastern,A,Brazil is mostly in the Southern and Western Hemispheres.,General
+Which hemisphere is Europe mostly in?,Northern and Eastern,Northern and Western,Southern and Eastern,Southern and Western,A,Europe is mostly in the Northern and Eastern Hemispheres.,General
+The Prime Meridian passes through which African country?,Ghana,Nigeria,Kenya,Egypt,A,The Prime Meridian passes through Ghana in West Africa.,General
+The equator passes through which African country?,Kenya,Nigeria,Ghana,Mali,A,The equator passes through Kenya in East Africa.,General
+The equator passes through which South American country?,Ecuador,Chile,Argentina,Peru,A,The equator passes through Ecuador.,General
+The Tropic of Capricorn passes through which African country?,South Africa,Egypt,Kenya,Nigeria,A,The Tropic of Capricorn passes through South Africa.,General
+The Tropic of Cancer passes through which African country?,Egypt,Kenya,South Africa,Nigeria,A,The Tropic of Cancer passes through Egypt.,General
+How many hemispheres can a place be in at once?,2,1,4,3,A,Every place is in one northern/southern and one eastern/western hemisphere, so 2.,General
+What is 0 degrees longitude also called?,Greenwich Meridian,Equator,International Date Line,Tropic of Cancer,A,0 degrees longitude is the Greenwich Meridian.,General
+What is 0 degrees latitude also called?,Equator,Prime Meridian,Tropic of Cancer,Antarctic Circle,A,0 degrees latitude is the equator.,General
+Which of these places is closest to the equator?,A place on 2 degrees North,A place on 20 degrees North,A place on 45 degrees North,A place on 66 degrees North,A,2 degrees North is closest to 0 degrees.,General
+Which of these places is farthest from the equator?,A place on 80 degrees North,A place on 10 degrees North,A place on 20 degrees South,A place on 30 degrees North,A,80 degrees North is farthest from the equator.,General
+If a place is on latitude 30 degrees North and longitude 45 degrees East, which continent could it be in?,Asia,Europe,Africa,South America,A,30 degrees North 45 degrees East is in the Middle East in Asia.,General
+What is the difference in longitude between Greenwich and a place on 60 degrees East?,60 degrees,30 degrees,15 degrees,120 degrees,A,60 East minus 0 equals 60 degrees.,General
+What is the difference in latitude between the equator and 40 degrees North?,40 degrees,50 degrees,90 degrees,10 degrees,A,40 North minus 0 equals 40 degrees.,General
+How long does it take the earth to rotate through 1 degree of longitude?,4 minutes,15 minutes,1 hour,60 minutes,A,The earth rotates 1 degree in 4 minutes.,General
+How long does it take the earth to rotate through 360 degrees of longitude?,24 hours,12 hours,365 days,1 hour,A,The earth rotates 360 degrees in 24 hours.,General
+What is Greenwich Mean Time based on?,The Prime Meridian,The equator,The Tropic of Cancer,The International Date Line,A,GMT is the time at the Prime Meridian.,General
+If Greenwich time is 10 am, what is the time at 45 degrees West?,7 am,1 pm,10 am,12 noon,A,45 West is 3 hours behind Greenwich, so 10 am minus 3 hours is 7 am.,General
+A traveller crossing the International Date Line from east to west does what?,Gains a day,Loses a day,Gains an hour,Loses an hour,A,Crossing the Date Line east to west you go forward a day.,General
+A traveller crossing the International Date Line from west to east does what?,Loses a day,Gains a day,Gains an hour,Loses an hour,A,Crossing the Date Line west to east you go back a day.,General
+Why is the International Date Line not straight?,To avoid splitting countries and islands,To follow the equator,To follow the Prime Meridian,Because of mountains,A,The Date Line bends to keep countries on the same date.,General
+Which ocean does the International Date Line mostly pass through?,Pacific Ocean,Atlantic Ocean,Indian Ocean,Arctic Ocean,A,The Date Line mostly passes through the Pacific Ocean.,General
+What is the latitude of the equator in degrees minutes and seconds?,0 degrees 0 minutes 0 seconds,90 degrees 0 minutes 0 seconds,23 degrees 30 minutes 0 seconds,180 degrees 0 minutes 0 seconds,A,The equator is 0 degrees 0 minutes 0 seconds.,General
+Latitude is measured in what units?,Degrees minutes and seconds,Kilometres,Metres,Hours,A,Latitude is measured in degrees, minutes and seconds.,General
+Longitude is measured in what units?,Degrees minutes and seconds,Kilometres,Metres,Hours,A,Longitude is measured in degrees, minutes and seconds.,General
+Which line is at 23.5 degrees South?,Tropic of Capricorn,Tropic of Cancer,Arctic Circle,Antarctic Circle,A,The Tropic of Capricorn is at 23.5 degrees South.,General
+Which line is at 66.5 degrees South?,Antarctic Circle,Arctic Circle,Tropic of Cancer,Tropic of Capricorn,A,The Antarctic Circle is at 66.5 degrees South.,General
+The region between the Tropic of Cancer and Tropic of Capricorn is called what?,Tropics,Temperate zone,Frigid zone,Polar zone,A,The area between the tropics is the tropics.,General
+The region between the Arctic Circle and the North Pole is called what?,Frigid zone,Tropics,Temperate zone,Equatorial zone,A,The area beyond the Arctic Circle is the North Frigid Zone.,General
+The region between the Tropic of Cancer and the Arctic Circle is called what?,North Temperate Zone,Tropics,Frigid Zone,Equatorial Zone,A,The area between 23.5 North and 66.5 North is the North Temperate Zone.,General
+The region between the Tropic of Capricorn and the Antarctic Circle is called what?,South Temperate Zone,Tropics,Frigid Zone,Equatorial Zone,A,The area between 23.5 South and 66.5 South is the South Temperate Zone.,General
+Which zone receives the most direct sunshine all year?,Tropics,Temperate Zone,Frigid Zone,Polar Zone,A,The tropics receive direct sunshine throughout the year.,General
+In which zone is Nigeria located?,Tropics,Temperate Zone,Frigid Zone,Polar Zone,A,Nigeria lies between the equator and the Tropic of Cancer, in the tropics.,General
+In which zone is the United Kingdom located?,North Temperate Zone,Tropics,Frigid Zone,South Temperate Zone,A,The UK lies between the Tropic of Cancer and the Arctic Circle.,General
+What is the longitude of a place directly opposite Greenwich on the globe?,180 degrees,90 degrees East,90 degrees West,0 degrees,A,The opposite of 0 degrees is 180 degrees.,General
+What is the latitude of a place directly opposite the equator on the globe?,0 degrees,90 degrees North,90 degrees South,180 degrees,A,The equator is a circle so its opposite is still 0 degrees.,General
+If Town A is on 10 degrees East and Town B is on 25 degrees East, what is their longitude difference?,15 degrees,10 degrees,25 degrees,35 degrees,A,25 minus 10 equals 15 degrees.,General
+If Town A is on 10 degrees North and Town B is on 30 degrees North, what is their latitude difference?,20 degrees,10 degrees,30 degrees,40 degrees,A,30 minus 10 equals 20 degrees.,General
+If Town A is on 10 degrees East and Town B is on 10 degrees West, what is their longitude difference?,20 degrees,0 degrees,10 degrees,30 degrees,A,10 East to 10 West is 20 degrees apart.,General
+If Town A is on 10 degrees North and Town B is on 10 degrees South, what is their latitude difference?,20 degrees,0 degrees,10 degrees,30 degrees,A,10 North to 10 South is 20 degrees apart.,General
+Which is the longest parallel of latitude?,Equator,Tropic of Cancer,Arctic Circle,Antarctic Circle,A,The equator is the longest parallel.,General
+Which is the shortest parallel of latitude?,Near the poles,Equator,Tropic of Cancer,Tropic of Capricorn,A,Parallels get shorter towards the poles.,General
+Are all meridians the same length?,Yes,No,Only at the equator,Only at Greenwich,A,All meridians are equal in length as great circles.,General
+Are all parallels the same length?,No,Yes,Only at the equator,Only at the poles,A,Parallels vary in length, longest at the equator.,General

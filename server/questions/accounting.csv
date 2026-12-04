@@ -1,4 +1,4 @@
-question_text,option_a,option_b,option_c,option_d,correct
+question_text,option_a,option_b,option_c,option_d,correct,diagram_url
 "What is the capital of Ado & Co.? (Ada brought cash ¥12,000, furnishings ¥18,000, motor vehicle ¥70,000; Udo brought cash N10,000, building ¥105,000, personal computer ¥35,000)","¥100,000","¥22,000","¥250,000","¥150,000",C
 What is the profit-sharing ratio if it is based on capital contributed by Ada and Udo?,3:02,2:03,1:02,2:01,B
 One major advantage of a ledger is that it ___,is a book of original entry,is only accessible to shareholders during liquidation,can be used by any type of business,removes the need for preparing a balance sheet after each transaction,C
@@ -793,3 +793,4 @@ Which of the following is a limitation of bank reconciliation?,It does not revea
 Which of the following is an advantage of bank reconciliation?,It helps to detect irregularities,It determines profit,It determines capital,It prepares final accounts,A,Reconciliation detects irregularities.,General
 A bank statement is,A record of transactions in a customer's account,A cheque book,A banknote,A receipt,A,Bank statement records transactions.,General
 A bank passbook is,A record of transactions in a customer's account,A cheque book,A banknote,A receipt,A,Passbook records transactions.,General
+"Incomplete records"" refers to a situation where a business does not maintain",A complete double-entry system,A cash book,A trial balance,A bank account,A,Incomplete records lack a full double-entry system.,General,

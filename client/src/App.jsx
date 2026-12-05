@@ -620,6 +620,18 @@ export default function App() {
   const [privateConversations, setPrivateConversations] = useState({});
   const [unreadDMs, setUnreadDMs] = useState({});
   const [hovered, setHovered] = useState(false);
+  const [showCalc, setShowCalc] = useState(false);
+  const [calcVal, setCalcVal] = useState("");
+  const calcPress = (c) => {
+    if (c === "=") {
+      try {
+        setCalcVal(String(Function('"use strict";return (' + calcVal + ")")()));
+      } catch {
+        setCalcVal("Error");
+      }
+    } else if (c === "C") setCalcVal("");
+    else setCalcVal((v) => (v === "Error" ? c : v + c));
+  };
 
   // NEW: Unified Test - Live badge
   const [unifiedLive, setUnifiedLive] = useState(null);
@@ -2260,6 +2272,12 @@ export default function App() {
           </div>
         </div>
         <div className="flex items-center gap-2 sm:gap-4 shrink-0 ml-auto">
+          <button
+            onClick={() => setShowCalc((s) => !s)}
+            className={`px-3 py-1.5 rounded-full font-bold text-[12px] border ${showCalc ? "bg-amber-400 text-black border-amber-400" : "bg-white/5 text-slate-300 border-white/10"}`}
+          >
+            🧮 Calc
+          </button>
           {isLocked && (
             <div className="hidden md:flex px-3.5 py-1.5 rounded-full bg-red-500/15 border border-red-500/30 text-red-300 text-[11px] font-black tracking-widest">
               🔒 LOCKED by {lockedWinner}
@@ -2579,6 +2597,63 @@ export default function App() {
           </div>
         </div>
       </div>
+      {showCalc && (
+        <div className="fixed z-[70] left-3 sm:left-4 bottom-3 sm:bottom-4 w-[300px] max-w-[92vw]">
+          <div className="bg-[#121A2E] border border-white/20 rounded-[18px] p-3 shadow-2xl shadow-black/60">
+            <div className="flex justify-between items-center mb-2">
+              <span className="text-white text-[12px] font-extrabold">
+                🧮 CALCULATOR
+              </span>
+              <button
+                onClick={() => setShowCalc(false)}
+                className="w-7 h-7 rounded-full bg-white/10 text-white text-[12px]"
+              >
+                ✕
+              </button>
+            </div>
+            <input
+              value={calcVal}
+              onChange={(e) => setCalcVal(e.target.value)}
+              className="w-full p-2.5 mb-2 border border-white/10 rounded-lg bg-[#020617] text-white text-[16px] text-right font-bold"
+              placeholder="0"
+            />
+            <div className="grid grid-cols-4 gap-1.5">
+              {[
+                "7",
+                "8",
+                "9",
+                "/",
+                "4",
+                "5",
+                "6",
+                "*",
+                "1",
+                "2",
+                "3",
+                "-",
+                "0",
+                ".",
+                "=",
+                "+",
+              ].map((c) => (
+                <button
+                  key={c}
+                  onClick={() => calcPress(c)}
+                  className="p-2.5 rounded-lg border border-white/10 bg-[#141E2F] text-white text-[14px]"
+                >
+                  {c}
+                </button>
+              ))}
+              <button
+                onClick={() => setCalcVal("")}
+                className="col-span-4 p-2 bg-red-500 text-white rounded-lg font-bold text-[12px]"
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <ReviewFab />
     </div>
   );

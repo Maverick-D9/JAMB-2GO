@@ -21,6 +21,7 @@ const {
 const arenaRankService = require("./services/arenaRankService");
 const arenaRedis = require("./utils/arenaRedis");
 const monitorService = require("./services/systemMonitorService");
+const { runReminders, touchActive } = require("./services/reminderService");
 const {
   getDuelRank,
   getDuelLeaderboard,
@@ -1525,6 +1526,7 @@ io.on("connection", (socket) => {
 
   socket.on("join_room", async ({ room, username }) => {
     console.log(`🔵 JOIN: ${username} -> ${room}`);
+    touchActive(username);
     if (!isEnglishRoom(room)) {
       const ok = await hasFullAccessFor(username);
       if (!ok) {
@@ -1689,6 +1691,7 @@ io.on("connection", (socket) => {
         }
       }
       let state = roomState[room];
+      touchActive(username);
       if (!state || !state.currentQ) return;
       state.lastActive = Date.now();
       if (!state.answered) state.answered = new Set();
@@ -1847,6 +1850,7 @@ io.on("connection", (socket) => {
     },
   );
   socket.on("send_message", async (data) => {
+    touchActive(data.author || data.username);
     if (!isEnglishRoom(data.room)) {
       const ok = await hasFullAccessFor(data.author || data.username);
       if (!ok) return;
@@ -1908,7 +1912,36 @@ app.get("/admin/storage", checkAdmin, async (req, res) => {
 app.get("/admin/ranks", checkAdmin, async (req, res) => {
   res.json(await arenaRankService.getGlobalRanks(100));
 });
+// === 8PM LAGOS REMINDER (7pm UTC) ===
+let reminderRanToday = "";
+setInterval(async () => {
+  const now = new Date();
+  // Lagos = UTC+1, so 8pm Lagos = 19:00 UTC
+  const key = now.toISOString().slice(0, 10);
+  if (
+    now.getUTCHours() === 19 &&
+    now.getUTCMinutes() < 5 &&
+    reminderRanToday !== key
+  ) {
+    reminderRanToday = key;
+    console.log("⏰ 8pm Lagos reminder starting...");
+    try {
+      await runReminders();
+    } catch (e) {
+      console.log("Reminder cron fail:", e.message);
+    }
+  }
+}, 60 * 1000);
 
+// Manual test - call am once to test without waiting till 8pm
+app.get("/admin/reminder-test", checkAdmin, async (req, res) => {
+  try {
+    const r = await runReminders();
+    res.json({ success: true, ...r });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
 initRedisAdapter().then(() => {
   server.listen(VITALS.SYSTEM.PORT, () =>
     console.log(

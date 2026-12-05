@@ -20,9 +20,13 @@ const userSchema = new mongoose.Schema(
     lastPaymentReference: String,
     // === TIER 2 ADD: daily 2-attempt counter for paid users ===
     cbtDailyUsage: {
-      date: { type: String, default: "" }, // YYYY-MM-DD Lagos
+      date: { type: String, default: "" },
       count: { type: Number, default: 0 },
     },
+    // === REMINDER: 8pm Lagos - A & C ===
+    lastActiveAt: { type: Date, default: Date.now },
+    lastReminderSentAt: { type: Date, default: null },
+    reminderOptOut: { type: Boolean, default: false },
   },
   { timestamps: true },
 );
@@ -74,6 +78,9 @@ userSchema.statics.createUser = function (userInput) {
     subscriptionStatus: "trial",
     subscriptionExpiresAt: null,
     lastPaymentReference: null,
+    lastActiveAt: new Date(),
+    lastReminderSentAt: null,
+    reminderOptOut: false,
   });
 };
 

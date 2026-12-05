@@ -269,6 +269,10 @@ router.post("/verify-otp", async (req, res) => {
       trialEndsAt: pending.trialEndsAt,
     });
     global.pendingUsers.delete(cleanEmail);
+    await User.updateOne(
+      { _id: user._id },
+      { $set: { lastActiveAt: new Date() } },
+    );
     const token = jwt.sign(
       { email: user.email, username: user.username, userId: user.userId },
       JWT_SECRET,
@@ -315,6 +319,10 @@ router.post("/login", loginLimiter, async (req, res) => {
     const ok = await bcrypt.compare(password, user.password);
     if (!ok)
       return res.status(401).json({ error: "Invalid email or password." });
+    await User.updateOne(
+      { _id: user._id },
+      { $set: { lastActiveAt: new Date() } },
+    );
     const token = jwt.sign(
       { email: user.email, username: user.username, userId: user.userId },
       JWT_SECRET,
@@ -373,6 +381,10 @@ router.post("/google", async (req, res) => {
         trialEndsAt: genTrial(),
       });
     }
+    await User.updateOne(
+      { _id: user._id },
+      { $set: { lastActiveAt: new Date() } },
+    );
     const token = jwt.sign(
       { email: user.email, username: user.username, userId: user.userId },
       JWT_SECRET,

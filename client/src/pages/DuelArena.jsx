@@ -6,7 +6,6 @@ import MathText from "../components/MathText";
 
 const socket = io.connect(VITALS.SYSTEM.API_BASE);
 
-// --- FLOATING DOODLES - NOW WELL VISIBLE ---
 const CHESS_COLORS = {
   "♞": "#FACC15",
   "♜": "#FFFFFF",
@@ -27,7 +26,6 @@ const LEFT_DOODLES = [
   { icon: "♔", top: "90%", left: "6%", size: 48, color: "#FB7185" },
   { icon: "🔮", top: "12%", left: "18%", size: 28, color: "#C4B5FD" },
 ];
-
 const RIGHT_DOODLES = [
   { icon: "♜", top: "6%", left: "92%", size: 72, color: "#FFFFFF" },
   { icon: "ᚠ", top: "16%", left: "85%", size: 28, color: "#A5B4FC" },
@@ -117,6 +115,76 @@ function PortalBackground() {
   );
 }
 
+// --- CALCULATOR: same logic as CBTExam.jsx ---
+function DuelCalculator({ calcVal, setCalcVal, onClose }) {
+  const press = (c) => {
+    if (c === "=") {
+      try {
+        setCalcVal(String(Function('"use strict";return (' + calcVal + ")")()));
+      } catch {
+        setCalcVal("Error");
+      }
+    } else setCalcVal((v) => (v === "Error" ? c : v + c));
+  };
+  return (
+    <div className="fixed z-[1000] left-3 right-3 bottom-3 sm:left-auto sm:right-4 sm:bottom-4 sm:w-[320px]">
+      <div className="bg-[#121A2E] border border-white/20 rounded-[18px] p-3 shadow-2xl shadow-black/60">
+        <div className="flex justify-between items-center mb-2">
+          <span className="text-white text-[12px] font-extrabold">
+            🧮 CALCULATOR
+          </span>
+          <button
+            onClick={onClose}
+            className="w-7 h-7 rounded-full bg-white/10 text-white text-[12px]"
+          >
+            ✕
+          </button>
+        </div>
+        <input
+          value={calcVal}
+          onChange={(e) => setCalcVal(e.target.value)}
+          className="w-full p-2.5 mb-2 border border-white/10 rounded-lg bg-[#020617] text-white text-[16px] text-right font-bold outline-none"
+          placeholder="0"
+        />
+        <div className="grid grid-cols-4 gap-1.5">
+          {[
+            "7",
+            "8",
+            "9",
+            "/",
+            "4",
+            "5",
+            "6",
+            "*",
+            "1",
+            "2",
+            "3",
+            "-",
+            "0",
+            ".",
+            "=",
+            "+",
+          ].map((c) => (
+            <button
+              key={c}
+              onClick={() => press(c)}
+              className="p-2.5 rounded-lg border border-white/10 bg-[#141E2F] text-white text-[14px] active:scale-95"
+            >
+              {c}
+            </button>
+          ))}
+          <button
+            onClick={() => setCalcVal("")}
+            className="col-span-4 p-2 bg-red-500 text-white rounded-lg font-bold text-[12px]"
+          >
+            Clear
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function DuelArena() {
   const [username] = useState(() => {
     try {
@@ -154,9 +222,13 @@ export default function DuelArena() {
   const [chatInput, setChatInput] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const chatEndRef = useRef(null);
-  // --- NEW: SUBJECT PICKER ---
   const [subject, setSubject] = useState("english");
   const [duelSubject, setDuelSubject] = useState("english");
+
+  // --- NEW: ARENA LIVE LIST + CALCULATOR ---
+  const [arenaOnline, setArenaOnline] = useState([]);
+  const [showCalc, setShowCalc] = useState(false);
+  const [calcVal, setCalcVal] = useState("");
 
   const refreshDuelData = () => {
     fetch(`${VITALS.SYSTEM.API_BASE}/api/duel/rank/${username}`)
@@ -198,6 +270,8 @@ export default function DuelArena() {
       setResult(null);
       setChatMessages([]);
       setChatOpen(false);
+      setShowCalc(false);
+      setCalcVal("");
     });
     socket.on("duel:chat_message", (msg) => {
       setChatMessages((prev) => [...prev.slice(-49), msg]);
@@ -223,7 +297,14 @@ export default function DuelArena() {
       setMyScore(d.myScore);
       setOppScore(d.opponentScore);
       setState("finished");
+      setShowCalc(false);
       socket.emit("duel:history", { username });
+    });
+    // --- NEW: LIVE ARENA LIST ---
+    socket.on("arena:online", (d) => {
+      setArenaOnline(
+        Array.isArray(d?.users) ? d.users : Array.isArray(d) ? d : [],
+      );
     });
     return () => {
       socket.off("duel:waiting");
@@ -236,8 +317,27 @@ export default function DuelArena() {
       socket.off("duel:history_result");
       socket.off("duel:cancelled");
       socket.off("duel:chat_message");
+      socket.off("arena:online");
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // --- NEW: Join arena when page opens, leave when you comot ---
+  useEffect(() => {
+    if (!username) return;
+    socket.emit("arena:join", { username, subject });
+    return () => {
+      socket.emit("arena:leave");
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [username]);
+
+  // --- NEW: Keep arena subject in sync when you change picker ---
+  useEffect(() => {
+    if (!username) return;
+    socket.emit("arena:join", { username, subject });
+  }, [subject, username]);
+
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatMessages, chatOpen]);
@@ -264,16 +364,24 @@ export default function DuelArena() {
     setExpiresAt(null);
     setToast(null);
     setState("waiting");
+    socket.emit("arena:leave");
     socket.emit("duel:join", { username, subject });
   };
   const join = () => {
     setToast(null);
     setState("waiting");
+    socket.emit("arena:leave");
     socket.emit("duel:join", { username, subject });
+  };
+  const quitDuel = () => {
+    if (!confirm("Quit this duel? Your opponent go win automatically.")) return;
+    // Tell backend: end duel, opponent wins (walkover)
+    socket.emit("duel:leave");
   };
   const cancelMatchmaking = () => {
     socket.emit("duel:cancel", { username });
     setState("lobby");
+    socket.emit("arena:join", { username, subject });
   };
   const answer = (opt) => {
     if (selected) return;
@@ -295,13 +403,24 @@ export default function DuelArena() {
     setChatInput("");
   };
 
+  // Live list filtered by selected subject, you first
+  const arenaForSubject = arenaOnline.filter(
+    (u) => (u.subject || "english") === subject,
+  );
+  const arenaSorted = [...arenaForSubject].sort((a, b) =>
+    a.username?.toLowerCase() === username.toLowerCase()
+      ? -1
+      : b.username?.toLowerCase() === username.toLowerCase()
+        ? 1
+        : 0,
+  );
+
   const toastEl = toast ? (
     <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[10000] bg-red-500 text-white text-[13px] font-bold px-4 py-3 rounded-xl shadow-xl max-w-[90vw] text-center">
       {toast}
     </div>
   ) : null;
 
-  // ================= LOBBY =================
   if (state === "lobby")
     return (
       <div className="min-h-screen w-full relative overflow-hidden bg-[#0A0F1A] text-white flex justify-center items-start py-6 px-4">
@@ -371,7 +490,6 @@ export default function DuelArena() {
             </span>
           </motion.div>
 
-          {/* 2. HOW DUEL WORKS */}
           <motion.div
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -406,7 +524,6 @@ export default function DuelArena() {
             </div>
           </motion.div>
 
-          {/* SUBJECT PICKER */}
           <motion.div
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -419,11 +536,7 @@ export default function DuelArena() {
             <div className="grid grid-cols-2 gap-3 mt-2">
               <button
                 onClick={() => setSubject("english")}
-                className={`p-4 rounded-[20px] text-left border-2 transition-all active:scale-95 ${
-                  subject === "english"
-                    ? "bg-indigo-500/20 border-indigo-400 shadow-[0_0_22px_rgba(99,102,241,0.5)]"
-                    : "bg-white/5 border-white/10"
-                }`}
+                className={`p-4 rounded-[20px] text-left border-2 transition-all active:scale-95 ${subject === "english" ? "bg-indigo-500/20 border-indigo-400 shadow-[0_0_22px_rgba(99,102,241,0.5)]" : "bg-white/5 border-white/10"}`}
               >
                 <div className="text-[24px]">📚</div>
                 <div className="font-black text-[14px] mt-1">English</div>
@@ -438,11 +551,7 @@ export default function DuelArena() {
               </button>
               <button
                 onClick={() => setSubject("maths")}
-                className={`p-4 rounded-[20px] text-left border-2 transition-all active:scale-95 ${
-                  subject === "maths"
-                    ? "bg-emerald-500/20 border-emerald-400 shadow-[0_0_22px_rgba(16,185,129,0.5)]"
-                    : "bg-white/5 border-white/10"
-                }`}
+                className={`p-4 rounded-[20px] text-left border-2 transition-all active:scale-95 ${subject === "maths" ? "bg-emerald-500/20 border-emerald-400 shadow-[0_0_22px_rgba(16,185,129,0.5)]" : "bg-white/5 border-white/10"}`}
               >
                 <div className="text-[24px]">➗</div>
                 <div className="font-black text-[14px] mt-1">Maths</div>
@@ -461,7 +570,87 @@ export default function DuelArena() {
             </p>
           </motion.div>
 
-          {/* 3. TOP DUELISTS */}
+          {/* --- NEW: LIVE ARENA LIST --- */}
+          <motion.div
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.18 }}
+            className="mt-4 p-[16px] rounded-[20px] text-left"
+            style={{
+              background: "rgba(255,255,255,0.05)",
+              backdropFilter: "blur(10px)",
+              border: "1px solid rgba(255,255,255,0.1)",
+            }}
+          >
+            <div className="flex justify-between items-center">
+              <p className="font-extrabold text-[13px] text-white">
+                🟢 In Arena Now —{" "}
+                {subject === "maths" ? "➗ Maths" : "📚 English"}
+              </p>
+              <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
+                {arenaSorted.length} online
+              </span>
+            </div>
+            {arenaSorted.length === 0 ? (
+              <p className="text-[12px] text-slate-400 mt-2">
+                Nobody dey arena for {subject} right now. You be the first —
+                press Find Opponent!
+              </p>
+            ) : (
+              <div
+                className="duel-leaderboard-scroll mt-1 pr-1 space-y-0"
+                style={{
+                  maxHeight: "200px",
+                  overflowY: "auto",
+                  overscrollBehavior: "contain",
+                  WebkitOverflowScrolling: "touch",
+                }}
+              >
+                {arenaSorted.map((p) => {
+                  const isMe =
+                    p.username?.toLowerCase() === username.toLowerCase();
+                  return (
+                    <div
+                      key={p.username}
+                      className="flex justify-between items-center text-[12px] mt-2 px-3 py-2.5 rounded-xl"
+                      style={
+                        isMe
+                          ? {
+                              background: "rgba(16,185,129,0.15)",
+                              border: "1px solid #34D399",
+                              color: "#fff",
+                              fontWeight: 700,
+                            }
+                          : {
+                              background: "rgba(255,255,255,0.04)",
+                              border: "1px solid transparent",
+                              color: "#CBD5E1",
+                            }
+                      }
+                    >
+                      <span>
+                        <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-2 animate-pulse" />
+                        {p.username}
+                        {isMe && (
+                          <span className="text-[10px] bg-emerald-500 px-2 py-0.5 rounded-full ml-2">
+                            (You)
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-emerald-300 font-bold text-[11px]">
+                        {p.subject === "maths" ? "➗ Maths" : "📚 English"}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            <p className="text-[11px] text-white/40 mt-2">
+              These people dey lobby now — dem never press Find Opponent yet.
+              Press Find Opponent to match one of them.
+            </p>
+          </motion.div>
+
           <motion.div
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -551,7 +740,6 @@ export default function DuelArena() {
             )}
           </motion.div>
 
-          {/* FIND OPPONENT */}
           <div className="relative group mt-4">
             <span className="absolute inset-0 rounded-2xl bg-red-500/40 opacity-0 group-hover:opacity-100 group-hover:animate-ping pointer-events-none" />
             <span
@@ -577,7 +765,6 @@ export default function DuelArena() {
             </motion.button>
           </div>
 
-          {/* 1. LAST DUELS */}
           <motion.div
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -597,7 +784,6 @@ export default function DuelArena() {
                 {history.length} battles
               </span>
             </div>
-
             {history.length === 0 ? (
               <div className="mt-3 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-6 text-center">
                 <div
@@ -668,7 +854,10 @@ export default function DuelArena() {
           </motion.div>
 
           <button
-            onClick={() => (window.location.href = "/")}
+            onClick={() => {
+              socket.emit("arena:leave");
+              window.location.href = "/";
+            }}
             className="mt-3 text-slate-500 text-[12px]"
           >
             ← Back to Haven
@@ -722,8 +911,9 @@ export default function DuelArena() {
     );
 
   if (state === "finished" && result) {
-    const iWon = !result.isDraw && result.myScore > result.opponentScore;
-    const iLost = !result.isDraw && result.myScore < result.opponentScore;
+    // FIX: Use winner from backend, no be score — for quit/walkover, winner fit no be who get high score
+    const iWon = !result.isDraw && result.winner === username;
+    const iLost = !result.isDraw && result.winner && result.winner !== username;
     return (
       <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
         <motion.div
@@ -760,7 +950,10 @@ export default function DuelArena() {
             pts • {duelSubject === "maths" ? "➗ Maths" : "📚 English"}
           </p>
           <button
-            onClick={() => (window.location.href = "/")}
+            onClick={() => {
+              socket.emit("arena:leave");
+              window.location.href = "/";
+            }}
             className="mt-6 w-full py-3 rounded-[12px] font-black text-black bg-amber-400"
           >
             Back to Haven 🔥
@@ -770,6 +963,26 @@ export default function DuelArena() {
             className="mt-2 w-full py-3 rounded-[12px] font-black text-white border border-white/10"
           >
             Rematch ⚔️ • {subject === "maths" ? "Maths" : "English"}
+          </button>
+          <button
+            onClick={() => {
+              socket.emit("arena:join", { username, subject });
+              setResult(null);
+              setQ(null);
+              setQNumber(0);
+              setSelected(null);
+              setFeedback(null);
+              setMyScore(0);
+              setOppScore(0);
+              setOpponent("");
+              setExpiresAt(null);
+              setDuelId("");
+              duelIdRef.current = "";
+              setState("lobby");
+            }}
+            className="mt-2 w-full py-3 rounded-[12px] font-black text-white bg-white/10 border border-white/20"
+          >
+            ← Back to Duel Arena
           </button>
         </motion.div>
       </div>
@@ -811,11 +1024,38 @@ export default function DuelArena() {
             />
           </div>
         </div>
-        <div className="text-[12px] font-black text-right">
-          {opponent} • <span className="text-red-300">{oppScore} pts</span>
+        <div className="flex items-center gap-2">
+          <div className="text-[12px] font-black text-right">
+            {opponent} • <span className="text-red-300">{oppScore} pts</span>
+          </div>
+          <button
+            onClick={quitDuel}
+            className="px-3 py-1.5 rounded-full bg-red-500/20 border border-red-500/40 text-red-300 font-black text-[11px] active:scale-95"
+          >
+            ✕ Quit
+          </button>
         </div>
       </div>
-      {/* DUEL CHAT */}
+
+      {/* --- NEW: CALC BUTTON - MATHS ONLY --- */}
+      {duelSubject === "maths" && (
+        <div className="relative z-20 flex justify-center pt-2">
+          <button
+            onClick={() => setShowCalc(!showCalc)}
+            className={`px-4 py-2 rounded-full font-bold text-[12px] border ${showCalc ? "bg-amber-400 text-black border-amber-400" : "bg-white/5 text-slate-300 border-white/10"}`}
+          >
+            🧮 Calc {showCalc ? "• ON" : ""}
+          </button>
+        </div>
+      )}
+      {duelSubject === "maths" && showCalc && (
+        <DuelCalculator
+          calcVal={calcVal}
+          setCalcVal={setCalcVal}
+          onClose={() => setShowCalc(false)}
+        />
+      )}
+
       <div className="relative z-20">
         <button
           onClick={() => setChatOpen(!chatOpen)}
@@ -828,7 +1068,6 @@ export default function DuelArena() {
             </span>
           )}
         </button>
-
         {chatOpen && (
           <div className="fixed bottom-[76px] right-4 z-50 w-[320px] max-w-[90vw] h-[380px] bg-[#0F172A] border border-white/15 rounded-[20px] flex flex-col overflow-hidden shadow-2xl">
             <div className="px-4 py-3 bg-white/5 border-b border-white/10 flex justify-between items-center">
@@ -840,7 +1079,6 @@ export default function DuelArena() {
                 ✕
               </button>
             </div>
-
             <div className="flex-1 overflow-y-auto p-3 space-y-2">
               {chatMessages.length === 0 ? (
                 <p className="text-center text-white/40 text-[12px] mt-8">
@@ -872,7 +1110,6 @@ export default function DuelArena() {
               )}
               <div ref={chatEndRef} />
             </div>
-
             <div className="p-2 border-t border-white/10 flex gap-2">
               <input
                 value={chatInput}
@@ -892,6 +1129,7 @@ export default function DuelArena() {
           </div>
         )}
       </div>
+
       <div className="relative z-10 flex-1 flex flex-col justify-center px-4 max-w-[640px] w-full mx-auto py-6">
         <AnimatePresence mode="wait">
           <motion.div

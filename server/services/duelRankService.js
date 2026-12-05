@@ -14,7 +14,7 @@ async function applyDuelResult(winnerUsername, loserUsername, isDraw) {
       await DuelRank.findOneAndUpdate(
         { username: u },
         { $inc: { duelDraws: 1 }, $set: { lastDuelAt: new Date() } },
-        { upsert: true, new: true },
+        { upsert: true, returnDocument: "after" },
       );
     }
     return { winner: null, draw: true };
@@ -27,7 +27,7 @@ async function applyDuelResult(winnerUsername, loserUsername, isDraw) {
         $inc: { duelPoints: 20, duelWins: 1 },
         $set: { lastDuelAt: new Date() },
       },
-      { upsert: true, new: true },
+      { upsert: true, returnDocument: "after" },
     );
   }
 
@@ -35,13 +35,13 @@ async function applyDuelResult(winnerUsername, loserUsername, isDraw) {
     const doc = await DuelRank.findOneAndUpdate(
       { username: loser },
       { $inc: { duelLosses: 1 }, $set: { lastDuelAt: new Date() } },
-      { upsert: true, new: true },
+      { upsert: true, returnDocument: "after" },
     );
     const newPoints = Math.max(0, (doc?.duelPoints || 0) - 10);
     await DuelRank.findOneAndUpdate(
       { username: loser },
       { $set: { duelPoints: newPoints } },
-      { new: true },
+      { returnDocument: "after" },
     );
   }
 

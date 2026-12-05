@@ -4,6 +4,31 @@ const queue = [];
 const duelHistory = {}; // username -> last 5 duels
 const duels = new Map();
 
+// --- NEW: ARENA PRESENCE ---
+// socketId -> { username, subject }
+const arenaUsers = new Map();
+
+function broadcastArena(io) {
+  // Dedupe by username (lowercase) - 2 tabs = 1 entry
+  const seen = new Set();
+  const list = [];
+  for (const u of arenaUsers.values()) {
+    const key = String(u.username || "").toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    list.push({ username: u.username, subject: u.subject || "english" });
+  }
+  list.sort((a, b) => a.username.localeCompare(b.username));
+  io.emit("arena:online", { count: list.length, users: list });
+}
+
+function removeFromArena(io, socket) {
+  if (arenaUsers.has(socket.id)) {
+    arenaUsers.delete(socket.id);
+    broadcastArena(io);
+  }
+}
+
 // helpers go come from index.js
 let getRandomQuestion = null;
 let getShuffledQuestion = null;
@@ -12,6 +37,33 @@ function registerDuelHandlers(io, socket, helpers = {}) {
   if (helpers.getRandomQuestion) getRandomQuestion = helpers.getRandomQuestion;
   if (helpers.getShuffledQuestion)
     getShuffledQuestion = helpers.getShuffledQuestion;
+
+  // --- NEW: JOIN ARENA (lobby only, NOT queue) ---
+  socket.on("arena:join", ({ username, subject }) => {
+    if (!username) return;
+    arenaUsers.set(socket.id, {
+      username,
+      subject: (subject || "english").toLowerCase(),
+    });
+    socket.data.arenaUsername = username;
+    broadcastArena(io);
+    // Send current list to the joiner immediately too
+    // (broadcast already covers it, but this guarantees it)
+  });
+
+  socket.on("arena:leave", () => {
+    removeFromArena(io, socket);
+  });
+
+  // Keep arena presence in sync when subject changes - frontend re-emits arena:join
+  socket.on("arena:subject", ({ username, subject }) => {
+    if (!username) return;
+    arenaUsers.set(socket.id, {
+      username,
+      subject: (subject || "english").toLowerCase(),
+    });
+    broadcastArena(io);
+  });
 
   socket.on("duel:join", ({ username, subject }) => {
     if (!username) return;
@@ -60,11 +112,14 @@ function registerDuelHandlers(io, socket, helpers = {}) {
       return;
     }
 
-    // Match found
+    // Match found - both leave arena list (dem don enter battle)
+    removeFromArena(io, socket);
+    const oppSocketEarly = io.sockets.sockets.get(opponent.socketId);
+    if (oppSocketEarly) removeFromArena(io, oppSocketEarly);
+
     const duelId = `duel_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 
     // Pick 10 UNIQUE questions — 1:1 CSV : Unified
-    // Q1,3,5,7,9 = CSV | Q2,4,6,8,10 = Unified
     const seen = new Set();
     const questions = [];
     for (let i = 0; i < 10; i++) {
@@ -81,7 +136,6 @@ function registerDuelHandlers(io, socket, helpers = {}) {
         picked = q;
         break;
       }
-      // Fallback: if preferred bank empty / small, take anything
       if (!picked) {
         const q = getRandomQuestion ? getRandomQuestion(subj) : null;
         if (q) picked = q;
@@ -121,6 +175,7 @@ function registerDuelHandlers(io, socket, helpers = {}) {
 
     sendQuestion(io, duel);
   });
+
   socket.on("duel:history", ({ username }) => {
     socket.emit("duel:history_result", duelHistory[username] || []);
   });
@@ -131,12 +186,10 @@ function registerDuelHandlers(io, socket, helpers = {}) {
     const player = duel.players.find((p) => p.socketId === socket.id);
     if (!player) return;
     if (!duel.answers[duel.qIndex]) duel.answers[duel.qIndex] = {};
-    // FIX: key by socketId, not username
-    if (duel.answers[duel.qIndex][socket.id]) return; // already answered
+    if (duel.answers[duel.qIndex][socket.id]) return;
     duel.answers[duel.qIndex][socket.id] = answer;
 
     const baseQ = duel.questions[duel.qIndex];
-    // JUDGE BY TEXT like Live Room - same logic as index.js
     const correctLetter = (baseQ.correct || "A")
       .toString()
       .trim()
@@ -145,7 +198,6 @@ function registerDuelHandlers(io, socket, helpers = {}) {
       baseQ["option_" + correctLetter.toLowerCase()] || ""
     ).trim();
     const givenText = (answerText || "").trim();
-    // If frontend sent text, use text judge. If only letter, use letter judge.
     const isCorrect = givenText
       ? givenText.toLowerCase() === correctText.toLowerCase()
       : answer.toUpperCase() === correctLetter;
@@ -158,7 +210,6 @@ function registerDuelHandlers(io, socket, helpers = {}) {
       correctLetter,
       score: player.score,
     });
-    // LIVE SCORE: tell both players their updated scores
     for (const p of duel.players) {
       const opp = duel.players.find((x) => x.socketId !== p.socketId);
       io.to(p.socketId).emit("duel:score_update", {
@@ -173,24 +224,15 @@ function registerDuelHandlers(io, socket, helpers = {}) {
       setTimeout(() => nextQuestion(io, duel), 1200);
     }
   });
-  // --- DUEL CHAT: only 2 players in this duel can chat ---
+
   socket.on("duel:chat", ({ duelId, text }) => {
     const duel = duels.get(duelId);
     if (!duel) return;
-    // Security: sender must be a player in this duel
     const sender = duel.players.find((p) => p.socketId === socket.id);
     if (!sender) return;
-
     const clean = (text || "").toString().trim().slice(0, 200);
     if (!clean) return;
-
-    const msg = {
-      from: sender.username,
-      text: clean,
-      at: Date.now(),
-    };
-
-    // Send to BOTH players (same pattern as your score_update)
+    const msg = { from: sender.username, text: clean, at: Date.now() };
     for (const p of duel.players) {
       io.to(p.socketId).emit("duel:chat_message", msg);
     }
@@ -199,15 +241,12 @@ function registerDuelHandlers(io, socket, helpers = {}) {
   socket.on("duel:cancel", ({ username }) => {
     const qi = queue.findIndex((q) => q.socketId === socket.id);
     if (qi >= 0) queue.splice(qi, 1);
-
-    // Also try by username in case socketId changed
     if (username) {
       const qi2 = queue.findIndex(
         (q) => q.username.toLowerCase() === username.toLowerCase(),
       );
       if (qi2 >= 0) queue.splice(qi2, 1);
     }
-
     socket.emit("duel:cancelled");
   });
 
@@ -215,6 +254,7 @@ function registerDuelHandlers(io, socket, helpers = {}) {
   socket.on("disconnect", () => {
     const qi = queue.findIndex((q) => q.socketId === socket.id);
     if (qi >= 0) queue.splice(qi, 1);
+    removeFromArena(io, socket);
     leaveDuel(io, socket);
   });
 
@@ -234,10 +274,8 @@ function registerDuelHandlers(io, socket, helpers = {}) {
 function sendQuestion(io, duel) {
   const baseQ = duel.questions[duel.qIndex];
   if (!baseQ) return finishDuel(io, duel);
-  const expiresAt = Date.now() + 30000; // 30s for duel
+  const expiresAt = Date.now() + 30000;
   duel.expiresAt = expiresAt;
-
-  // Per-player shuffle - SAME as Live Room, so dem no fit copy letter
   for (const p of duel.players) {
     const shuffled = getShuffledQuestion ? getShuffledQuestion(baseQ) : baseQ;
     io.to(p.socketId).emit("duel:question", {
@@ -259,7 +297,6 @@ function sendQuestion(io, duel) {
       expiresAt,
     });
   }
-
   if (duel.timer) clearTimeout(duel.timer);
   duel.timer = setTimeout(() => {
     const still = duels.get(duel.id);
@@ -281,7 +318,6 @@ async function finishDuel(io, duel, forcedWinner, forcedLoser, walkover) {
   let winner = forcedWinner,
     loser = forcedLoser,
     isDraw = false;
-
   if (!walkover) {
     if (p1.score > p2.score) {
       winner = p1.username;
@@ -291,17 +327,15 @@ async function finishDuel(io, duel, forcedWinner, forcedLoser, walkover) {
       loser = p1.username;
     } else isDraw = true;
   }
-
   if (!isDraw) await applyDuelResult(winner, loser, false);
   else await applyDuelResult(p1.username, p2.username, true);
 
-  // SAVE HISTORY — keep last 5 only
   for (const p of duel.players) {
     const opp = duel.players.find((x) => x.socketId !== p.socketId);
     const won = !isDraw && p.username === winner;
     const entry = {
       opponent: opp?.username || "Unknown",
-      subject: duel.subject || subj,
+      subject: duel.subject || "english", // FIXED: was `subj` (undefined)
       result: isDraw ? "DRAW" : won ? "WIN" : "LOSS",
       myScore: p.score,
       opponentScore: opp?.score || 0,

@@ -111,7 +111,7 @@ router.put("/:id", async (req, res) => {
     const updated = await UnifiedQuestion.findByIdAndUpdate(
       req.params.id,
       req.body,
-      { new: true },
+      { returnDocument: "after" },
     );
     if (!updated)
       return res.status(404).json({ success: false, error: "Not found" });

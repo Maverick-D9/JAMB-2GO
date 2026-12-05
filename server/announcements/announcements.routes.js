@@ -56,7 +56,7 @@ router.put("/:id", checkAdmin, async (req, res) => {
     const updated = await Announcement.findByIdAndUpdate(
       req.params.id,
       { title, message, linkLabel, linkUrl, type, isActive },
-      { new: true },
+      { returnDocument: "after" },
     );
     res.json({ success: true, announcement: updated });
   } catch (e) {

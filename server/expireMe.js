@@ -12,7 +12,7 @@ const User = require("./models/User");
       subscriptionStatus: "trial",
       subscriptionExpiresAt: null,
     },
-    { new: true },
+    { returnDocument: "after" },
   );
   console.log(`✅ ${user.email} expired. trialEndsAt: ${user.trialEndsAt}`);
   await mongoose.disconnect();

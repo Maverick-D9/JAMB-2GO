@@ -1,5 +1,5 @@
 {
   "enabled": true,
-  "durationMinutes": 5,
-  "questionsPerSubject": 5
+  "durationMinutes": 30,
+  "questionsPerSubject": 20
 }

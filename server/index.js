@@ -400,12 +400,30 @@ function rebuildDrillCache() {
       const c = countDrillFileQs(fp);
       counts[t] = c;
       total += c;
+
+      // VANISH RULE: Drill file with 0 qsts must vanish - delete the empty file
+      if (c === 0 && fs.existsSync(fp)) {
+        try {
+          fs.unlinkSync(fp);
+        } catch {}
+      }
     });
+
+    // VANISH RULE: Don't keep 0-count topics in Drill cache at all
+    // This na wetin go make "Organic Chemistry 0" disappear from Drill list
+    const keptTopics = allTopics.filter((t) => (counts[t] || 0) > 0);
+    const keptCounts = {};
+    let keptTotal = 0;
+    keptTopics.forEach((t) => {
+      keptCounts[t] = counts[t];
+      keptTotal += counts[t];
+    });
+
     drillCountsCache[subj] = {
-      topics: allTopics,
-      counts,
-      totalQs: total,
-      totalTopics: allTopics.length,
+      topics: keptTopics,
+      counts: keptCounts,
+      totalQs: keptTotal,
+      totalTopics: keptTopics.length,
     };
   });
 }
@@ -463,6 +481,34 @@ app.get("/admin/topics/:subject", checkAdmin, (req, res) => {
   const subj = normalizeSubject(req.params.subject);
   res.json({ subject: subj, ...buildCountsForSubject(subj) });
 });
+app.get("/admin/live-topics/:subject", checkAdmin, (req, res) => {
+  const subj = normalizeSubject(req.params.subject);
+  const drill = buildCountsForSubject(subj);
+  // Topics from topicsCache + from Live bank + from Drill
+  const liveQs = questionBank[subj] || [];
+  const liveCounts = {};
+  liveQs.forEach((q) => {
+    const t = String(q.topic || "General").trim() || "General";
+    liveCounts[t] = (liveCounts[t] || 0) + 1;
+  });
+  const allowed = new Set([
+    ...(drill.topics || []),
+    ...(topicsCache[subj] || []),
+  ]);
+  const counts = {};
+  [...allowed].filter(isValidTopicName).forEach((t) => {
+    counts[t] = liveCounts[t] ?? drill.counts[t] ?? 0;
+  });
+  // VANISH RULE: no qst = no topic. Don't show 0-count topics at all.
+  const allTopics = Object.keys(counts).filter((t) => counts[t] > 0);
+  res.json({
+    subject: subj,
+    topics: allTopics,
+    counts,
+    totalQs: liveQs.length,
+  });
+});
+
 app.get("/api/drill/topics/:subject", (req, res) => {
   const subj = normalizeSubject(req.params.subject);
   res.json({ subject: subj, ...buildCountsForSubject(subj) });
@@ -1063,7 +1109,32 @@ app.post("/admin/upload-questions", checkAdmin, async (req, res) => {
         const cols = parseCsvLine(lines[i]);
         if (cols.length < 6) continue;
         let obj = {};
-        headers.forEach((h, idx) => (obj[h] = cols[idx] || ""));
+        // Header-less 8-col fallback: [q,a,b,c,d,correct,explanation,diagram_url]
+        if (!has && cols.length === 8) {
+          obj = {
+            question_text: cols[0],
+            option_a: cols[1],
+            option_b: cols[2],
+            option_c: cols[3],
+            option_d: cols[4],
+            correct: cols[5],
+            explanation: cols[6],
+            diagram_url: cols[7],
+            topic: topicName || "General",
+          };
+        } else {
+          headers.forEach((h, idx) => (obj[h] = cols[idx] || ""));
+          // Old 8-col header with topic in col 7 but value na URL -> na diagram_url
+          if (
+            obj.topic &&
+            !obj.diagram_url &&
+            /^https?:\/\//i.test(obj.topic)
+          ) {
+            obj.diagram_url = obj.topic;
+            obj.topic = topicName || "General";
+          }
+          if (!obj.topic) obj.topic = topicName || "General";
+        }
         if (!obj.question_text) continue;
         const n = obj.question_text.trim().toLowerCase();
         if (existingSet.has(n) || seen.has(n)) {
@@ -1099,16 +1170,73 @@ app.post("/admin/upload-questions", checkAdmin, async (req, res) => {
         "question_text,option_a,option_b,option_c,option_d,correct,explanation,topic,diagram_url\n",
       );
     } else {
-      // --- CBT DIAGRAM FIX: migrate old header if it has no diagram_url ---
+      // --- SAFE MIGRATION: per-row, never assume all rows are same format ---
       try {
         const existingContent = fs.readFileSync(filePath, "utf8");
-        const existingLines = existingContent.split(/\r?\n/);
-        const oldHeader = (existingLines[0] || "").trim().toLowerCase();
-        if (!oldHeader.includes("diagram_url")) {
-          existingLines[0] = existingLines[0].trim() + ",diagram_url";
-          fs.writeFileSync(filePath, existingLines.join("\n"));
+        const existingLines = existingContent
+          .split(/\r?\n/)
+          .filter((l) => l.trim() !== "");
+        if (existingLines.length > 0) {
+          const oldHeader = parseCsvLine(existingLines[0]).map((h) =>
+            h.trim().toLowerCase(),
+          );
+          const CANON = [
+            "question_text",
+            "option_a",
+            "option_b",
+            "option_c",
+            "option_d",
+            "correct",
+            "explanation",
+            "topic",
+            "diagram_url",
+          ];
+          const isCanon = oldHeader.join(",") === CANON.join(",");
+          if (!isCanon) {
+            const migrated = existingLines
+              .slice(1)
+              .map((line) => {
+                const cols = parseCsvLine(line);
+                // CASE A: Already 9-col row - KEEP AS IS, don't remap
+                if (cols.length >= 9) {
+                  return cols.slice(0, 9).map(csvEscape).join(",");
+                }
+                // CASE B: 7-col row - pad topic=General, diagram=""
+                if (cols.length === 7) {
+                  return [...cols, "General", ""].map(csvEscape).join(",");
+                }
+                // CASE C: 8-col row - check if 8th is URL or topic
+                if (cols.length === 8) {
+                  const eighth = cols[7] || "";
+                  if (/^https?:\/\//i.test(eighth)) {
+                    // 8th = diagram_url, no topic
+                    return [...cols.slice(0, 7), "General", eighth]
+                      .map(csvEscape)
+                      .join(",");
+                  } else {
+                    // 8th = topic, no diagram
+                    return [...cols.slice(0, 7), eighth, ""]
+                      .map(csvEscape)
+                      .join(",");
+                  }
+                }
+                // CASE D: anything else - pad to 9
+                while (cols.length < 9) cols.push("");
+                return cols.slice(0, 9).map(csvEscape).join(",");
+              })
+              .filter((r) => parseCsvLine(r)[0]);
+            fs.writeFileSync(
+              filePath,
+              CANON.join(",") +
+                "\n" +
+                migrated.join("\n") +
+                (migrated.length ? "\n" : ""),
+            );
+          }
         }
-      } catch {}
+      } catch (e) {
+        console.log("Live migrate err:", e.message);
+      }
     }
     fs.appendFileSync(filePath, rows.join("\n") + "\n");
     loadQuestions();

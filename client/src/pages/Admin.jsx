@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   AreaChart,
   Area,
@@ -786,6 +786,14 @@ export default function Admin() {
   const [counts, setCounts] = useState({});
   const [csvText, setCsvText] = useState("");
   const [status, setStatus] = useState("");
+  const [uploadTopic, setUploadTopic] = useState("");
+  const [newTopic, setNewTopic] = useState("");
+  const [topics, setTopics] = useState([]);
+  const [topicCounts, setTopicCounts] = useState({});
+  const [diagramUrl, setDiagramUrl] = useState("");
+  const [selectedCsvDiagram, setSelectedCsvDiagram] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  const uploadingRef = useRef(false);
   const [fileName, setFileName] = useState("");
   const [isDragOver, setIsDragOver] = useState(false);
   const [isUploadOpen, setIsUploadOpen] = useState(true);
@@ -856,6 +864,21 @@ export default function Admin() {
       console.log(e);
     }
   };
+  const loadLiveTopics = async (password = adminPass) => {
+    try {
+      const subj = normalize(subject);
+      const res = await fetch(`${API}/admin/live-topics/${subj}`, {
+        headers: { "x-admin-password": password },
+        cache: "no-store",
+      });
+      const data = await res.json();
+      setTopics(data.topics || []);
+      setTopicCounts(data.counts || {});
+    } catch {
+      setTopics([]);
+      setTopicCounts({});
+    }
+  };
   const loadCbtConfig = async () => {
     try {
       const res = await fetch(`${API}/api/cbt/config`);
@@ -876,6 +899,10 @@ export default function Admin() {
       loadCbtConfig();
     }
   }, [isAuthed]);
+  useEffect(() => {
+    if (isAuthed && adminPass) loadLiveTopics(adminPass);
+    setUploadTopic("");
+  }, [subject, isAuthed]);
 
   const handleLogin = async () => {
     if (!passInput.trim()) {
@@ -928,12 +955,93 @@ export default function Admin() {
     reader.readAsText(file);
   };
   const csvRowCount = csvText.trim()
-    ? csvText.trim().split("\n").length - 1
+    ? csvText.trim().split("\n").length -
+      (csvText.includes("question_text") ? 1 : 0)
     : 0;
 
+  const csvDiagrams = [
+    ...new Set(
+      [...csvText.matchAll(/https?:\/\/[^\s,"']+/gi)]
+        .map((m) => m[0].replace(/[)\]]+$/, ""))
+        .filter(
+          (u) =>
+            /\.(png|jpg|jpeg|webp|svg|gif)(\?|$)/i.test(u) ||
+            u.includes("picsum.photos") ||
+            u.includes("images.unsplash.com") ||
+            u.includes("cloudinary") ||
+            u.includes("imgur") ||
+            u.includes("drive.google") ||
+            u.includes("upload.wikimedia.org") ||
+            u.includes("digitaloceanspaces") ||
+            u.includes("prep50"),
+        ),
+    ),
+  ];
+  const addLiveTopic = async () => {
+    if (!newTopic.trim()) return;
+    const res = await fetch(`${API}/admin/topics`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-admin-password": adminPass,
+      },
+      body: JSON.stringify({
+        subject: normalize(subject),
+        topic: newTopic.trim(),
+      }),
+    });
+    const data = await res.json();
+    if (data.ok || data.success) {
+      const added = newTopic.trim();
+      setNewTopic("");
+      setUploadTopic(added);
+      await loadLiveTopics();
+      setStatus(`✅ Topic "${added}" added`);
+    } else {
+      setStatus(`❌ ${data.error || data.message || "Error adding topic"}`);
+    }
+  };
   const handleUpload = async () => {
+    if (uploadTopic && uploadTopic.startsWith("http")) {
+      return setStatus(
+        "❌ Topic no fit be link — select 'Topic' pill, no be diagram link",
+      );
+    }
+    if (uploadingRef.current || uploading) return;
     if (!csvText.trim()) return setStatus("❌ Paste CSV or upload file first");
-    setStatus("⏳ Uploading...");
+    if (!uploadTopic)
+      return setStatus("❌ Select a topic first - click a topic pill");
+
+    uploadingRef.current = true;
+    setUploading(true);
+    setStatus("⏳ Uploading to LIVE VAULT...");
+
+    // --- Diagram: fill ONLY empty diagram_url cells, never overwrite per-row diagrams ---
+    let finalCsv = csvText;
+    if (diagramUrl.trim()) {
+      const lines = csvText.trim().split("\n");
+      const headerCols = lines[0].split(",").map((h) => h.trim().toLowerCase());
+      const idx = headerCols.indexOf("diagram_url");
+      if (idx === -1) {
+        lines[0] = lines[0].trim() + ",diagram_url";
+        for (let i = 1; i < lines.length; i++) {
+          if (lines[i].trim())
+            lines[i] = lines[i].trim() + "," + diagramUrl.trim();
+        }
+      } else {
+        for (let i = 1; i < lines.length; i++) {
+          if (!lines[i].trim()) continue;
+          // Quote-aware split, no be naive split(",")
+          const cols = lines[i].split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/);
+          if (!cols[idx] || !cols[idx].replace(/"/g, "").trim()) {
+            cols[idx] = diagramUrl.trim();
+            lines[i] = cols.join(",");
+          }
+        }
+      }
+      finalCsv = lines.join("\n");
+    }
+
     try {
       const canonicalSubject = normalize(subject);
       const res = await fetch(`${API}/admin/upload-questions`, {
@@ -944,7 +1052,8 @@ export default function Admin() {
         },
         body: JSON.stringify({
           subject: canonicalSubject,
-          csvText,
+          topic: uploadTopic,
+          csvText: finalCsv,
           adminPassword: adminPass,
         }),
       });
@@ -959,14 +1068,16 @@ export default function Admin() {
           );
         } else {
           setStatus(
-            `✅ ${added} added, ${skipped} duplicates skipped, ${invalid} invalid. Total: ${data.total} for ${canonicalSubject}`,
+            `✅ ${added} added, ${skipped} duplicates skipped, ${invalid} invalid. Total: ${data.total} for ${canonicalSubject} / ${uploadTopic}`,
           );
         }
         if (added > 0) {
           setCsvText("");
           setFileName("");
+          setDiagramUrl("");
         }
         loadCounts();
+        loadLiveTopics();
       } else {
         if (data.error?.includes("Unauthorized")) {
           setStatus("❌ Session expired");
@@ -975,6 +1086,11 @@ export default function Admin() {
       }
     } catch (err) {
       setStatus("❌ Failed: " + err.message);
+    } finally {
+      setUploading(false);
+      setTimeout(() => {
+        uploadingRef.current = false;
+      }, 800);
     }
   };
 
@@ -1290,6 +1406,7 @@ export default function Admin() {
               {isUploadOpen ? "−" : "+"}
             </span>
           </button>
+
           {isUploadOpen && (
             <div className="p-6 border-t border-white/10">
               <label className="text-[10px] font-bold tracking-widest text-slate-500">
@@ -1306,6 +1423,144 @@ export default function Admin() {
                   </option>
                 ))}
               </select>
+
+              {/* TOPIC — same as Drill */}
+              <label className="text-[10px] font-bold tracking-widest text-slate-500 mt-4 block">
+                ADD NEW TOPIC TO {normalize(subject).toUpperCase()}
+              </label>
+              <div className="flex gap-2 mt-2">
+                <input
+                  value={newTopic}
+                  onChange={(e) => setNewTopic(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && addLiveTopic()}
+                  placeholder="e.g. Alkene, Alkyne"
+                  className="flex-1 px-4 py-3 rounded-full bg-[#0F172A] border border-white/10 text-white text-sm outline-none"
+                />
+                <button
+                  onClick={addLiveTopic}
+                  className="px-6 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-500 text-black font-black text-sm"
+                >
+                  Add
+                </button>
+              </div>
+
+              <div className="mt-4">
+                <div className="text-[10px] font-bold tracking-widest text-slate-600 uppercase mb-2">
+                  Existing Topics — Click to set as upload target
+                </div>
+                {topics.length === 0 ? (
+                  <div className="text-slate-600 text-sm py-4 text-center border border-dashed border-white/10 rounded-xl">
+                    No topics yet. Add one above.
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {topics.map((t) => {
+                      const isActive = uploadTopic === t;
+                      return (
+                        <button
+                          key={t}
+                          onClick={() => setUploadTopic(t)}
+                          className={`px-4 py-2 rounded-full text-[12px] border font-bold flex items-center gap-2 ${isActive ? "bg-white text-black border-white" : "bg-[#0F172A] border-white/10 text-slate-300 hover:border-emerald-400/30 hover:text-white"}`}
+                        >
+                          {t}{" "}
+                          {topicCounts[t] != null && (
+                            <span
+                              className={`px-1.5 py-0.5 rounded-full text-[10px] ${isActive ? "bg-black text-white" : "bg-white/10"}`}
+                            >
+                              {topicCounts[t]}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <label className="text-[10px] font-bold tracking-widest text-slate-500 mt-4 block">
+                TARGET TOPIC
+              </label>
+              <select
+                value={uploadTopic}
+                onChange={(e) => setUploadTopic(e.target.value)}
+                className="w-full mt-2 px-4 py-3 rounded-full bg-[#0F172A] border border-white/10 text-white text-sm outline-none"
+              >
+                <option value="">Select Topic to Upload Into</option>
+                {topics.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+              <div className="mt-3 p-3 rounded-xl bg-[#0F172A] border border-white/5">
+                <div className="text-[10px] font-bold text-slate-500 uppercase">
+                  Current Selection
+                </div>
+                <div className="font-black text-sm mt-1">
+                  {normalize(subject).toUpperCase()} /{" "}
+                  <span className="text-emerald-400">
+                    {uploadTopic || "..."}
+                  </span>
+                </div>
+              </div>
+
+              {/* DIAGRAM — same as Drill */}
+              <label className="text-[10px] font-bold tracking-widest text-slate-500 mt-4 block">
+                DIAGRAM IMAGE LINK (Optional — fills only empty diagram_url
+                cells)
+              </label>
+              <input
+                value={diagramUrl}
+                onChange={(e) => setDiagramUrl(e.target.value)}
+                placeholder="https://... diagram image link"
+                className="w-full mt-2 px-4 py-3 rounded-full bg-[#0F172A] border border-white/10 text-white text-sm outline-none"
+              />
+              {diagramUrl && (
+                <div className="mt-2 p-2 rounded-xl bg-[#0F172A] border border-white/10">
+                  <img
+                    src={diagramUrl}
+                    alt="Diagram preview"
+                    className="w-full max-h-[180px] object-contain rounded-lg"
+                  />
+                  <p className="text-[10px] text-slate-500 mt-1 text-center">
+                    Preview — if e no show, link no correct
+                  </p>
+                </div>
+              )}
+              {!diagramUrl && csvDiagrams.length > 0 && (
+                <div className="mt-2 p-2 rounded-xl bg-[#0F172A] border border-white/10">
+                  <p className="text-[10px] text-slate-400 mb-2 text-center">
+                    Preview from CSV — {csvDiagrams.length} diagram
+                    {csvDiagrams.length > 1 ? "s" : ""} found
+                  </p>
+                  <div className="grid grid-cols-5 gap-2">
+                    {csvDiagrams.map((url, i) => (
+                      <div key={i} className="relative">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedCsvDiagram(url)}
+                          className="w-full cursor-pointer hover:opacity-80 active:scale-95 transition"
+                          title="Tap to enlarge"
+                        >
+                          <img
+                            src={url}
+                            alt={`Q${i + 1} diagram`}
+                            className="w-full h-[60px] object-contain rounded-lg bg-white/5 border border-white/10 pointer-events-none"
+                          />
+                          <span className="block text-[9px] text-slate-400 mt-1">
+                            Tap to enlarge
+                          </span>
+                        </button>
+                        <span className="absolute top-0 left-0 text-[9px] bg-black/70 text-white px-1 rounded-br-md">
+                          Q{i + 1}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* FILE DROP — keep Live's own */}
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -1334,24 +1589,68 @@ export default function Admin() {
                   </p>
                 </div>
               </div>
+
               <textarea
                 value={csvText}
                 onChange={(e) => setCsvText(e.target.value)}
-                placeholder="question_text,option_a,option_b,option_c,option_d,correct,explanation"
+                placeholder="question_text,option_a,option_b,option_c,option_d,correct,explanation,topic,diagram_url"
                 className="w-full h-[180px] mt-4 p-4 rounded-[16px] bg-[#0F172A] border border-white/10 text-slate-300 text-[12px] font-mono outline-none"
               />
+
               <button
                 onClick={handleUpload}
-                className="w-full mt-5 py-3.5 rounded-full bg-gradient-to-br from-amber-400 to-amber-500 text-black font-black text-[14px] shadow-[0_8px_24px_rgba(251,191,36,0.25)]"
+                disabled={uploading || !uploadTopic}
+                className={`w-full mt-5 py-3.5 rounded-full font-black text-[14px] ${uploading || !uploadTopic ? "bg-white/10 text-white/30 cursor-not-allowed" : "bg-gradient-to-br from-amber-400 to-amber-500 text-black shadow-[0_8px_24px_rgba(251,191,36,0.25)]"}`}
               >
-                ➕ Append{" "}
-                {csvRowCount > 0 ? `${csvRowCount} Questions` : "Questions"} to
-                Vault
+                {uploading
+                  ? "⏳ Uploading..."
+                  : `➕ Append ${csvRowCount > 0 ? `${csvRowCount} Questions` : "Questions"} to ${uploadTopic || "..."}`}
               </button>
+              <div className="grid grid-cols-2 gap-2 mt-2">
+                <button
+                  onClick={() => setCsvText("")}
+                  className="py-2.5 bg-[#0F172A] border border-white/10 rounded-xl text-[12px] font-bold text-slate-400"
+                >
+                  Clear
+                </button>
+                <button
+                  onClick={() => {
+                    navigator.clipboard.writeText(csvText);
+                    setStatus("📋 Copied");
+                    setTimeout(() => setStatus(""), 2000);
+                  }}
+                  className="py-2.5 bg-[#0F172A] border border-white/10 rounded-xl text-[12px] font-bold text-slate-400"
+                >
+                  Copy
+                </button>
+              </div>
             </div>
           )}
         </div>
       </div>
+      {selectedCsvDiagram && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+          onClick={() => setSelectedCsvDiagram(null)}
+        >
+          <div
+            className="bg-[#0F172A] rounded-2xl p-3 max-w-[95vw] max-h-[90vh] border border-white/10"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={selectedCsvDiagram}
+              alt="Enlarged diagram"
+              className="max-w-full max-h-[70vh] object-contain rounded-lg bg-white"
+            />
+            <button
+              onClick={() => setSelectedCsvDiagram(null)}
+              className="mt-3 w-full py-2 rounded-xl bg-white text-black text-sm font-bold"
+            >
+              Close ✕
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

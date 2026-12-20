@@ -6,14 +6,30 @@ export default function MathText({ text = "", className = "" }) {
 
   // Fix Excel wahala: frac -> \frac, sqrt -> \sqrt, etc. when \ don comot
   const fixTex = (tex) => {
-    return (
-      tex
+    const oldFix = (t) =>
+      t
         .replace(
           /(?<!\\)\b(frac|sqrt|pi|theta|alpha|beta|Delta|sum|int|pm|neq|leq|geq|times|div|cdot)\b/g,
           "\\$1",
         )
-        // fix double backslash from Excel: \\frac -> \frac
-        .replace(/\\\\/g, "\\")
+        .replace(/\\\\/g, "\\");
+
+    if (!/\\begin\{(pmatrix|bmatrix|vmatrix|matrix|cases)\}/.test(tex)) {
+      return oldFix(tex);
+    }
+
+    const placeholders = [];
+    const protectedTex = tex.replace(
+      /\\begin\{(pmatrix|bmatrix|vmatrix|matrix|cases)\}([\s\S]*?)\\end\{\1\}/g,
+      (m) => {
+        placeholders.push(m);
+        return `__MATRIX_${placeholders.length - 1}__`;
+      },
+    );
+    const fixed = oldFix(protectedTex);
+    return fixed.replace(
+      /__MATRIX_(\d+)__/g,
+      (_, i) => placeholders[Number(i)],
     );
   };
 

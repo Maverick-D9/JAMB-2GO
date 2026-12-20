@@ -12,6 +12,7 @@ import {
 } from "recharts";
 import { VITALS } from "../config/vitals";
 import UnifiedAdmin from "../unified/UnifiedAdmin";
+import MathText from "../components/MathText";
 
 const API = VITALS.SYSTEM.API_BASE;
 const SUBJECTS = [
@@ -1596,6 +1597,47 @@ export default function Admin() {
                 placeholder="question_text,option_a,option_b,option_c,option_d,correct,explanation,topic,diagram_url"
                 className="w-full h-[180px] mt-4 p-4 rounded-[16px] bg-[#0F172A] border border-white/10 text-slate-300 text-[12px] font-mono outline-none"
               />
+              {csvText.trim() && (
+                <div className="mt-4 space-y-2 text-slate-100">
+                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+                    Preview — first 3 rows
+                  </p>
+                  {csvText
+                    .trim()
+                    .split("\n")
+                    .slice(1, 4)
+                    .map((line, i) => {
+                      const cols =
+                        line
+                          .match(/"([^"]*)"|[^,]+/g)
+                          ?.map((c) => c.trim().replace(/^"|"$/g, "")) || [];
+                      return (
+                        <div
+                          key={i}
+                          className="bg-[#0F172A] border border-white/10 rounded-xl p-3 text-[12px]"
+                        >
+                          <div className="text-white font-bold">
+                            Q{i + 1}: <MathText text={cols[0] || ""} />
+                          </div>
+                          <div className="mt-1 flex flex-wrap gap-x-3 text-slate-200">
+                            <span>
+                              A. <MathText text={cols[1] || ""} />
+                            </span>
+                            <span>
+                              B. <MathText text={cols[2] || ""} />
+                            </span>
+                            <span>
+                              C. <MathText text={cols[3] || ""} />
+                            </span>
+                            <span>
+                              D. <MathText text={cols[4] || ""} />
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                </div>
+              )}
 
               <button
                 onClick={handleUpload}

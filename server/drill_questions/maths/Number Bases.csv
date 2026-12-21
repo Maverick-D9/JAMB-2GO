@@ -1,41 +1,51 @@
-question_text,option_a,option_b,option_c,option_d,correct,explanation
-"Convert 110101 (base 2) to base 10","51","53","55","49",B,"1x32 + 1x16 + 0x8 + 1x4 + 0x2 + 1x1 = 32+16+4+1 = 53."
-"Convert 43 (base 5) + 24 (base 5)","122 (base 5)","112 (base 5)","121 (base 5)","132 (base 5)",A,"3+4=7=1 carry 1; 4+2+1=7=1 carry 1; 0+0+1=1. Answer: 122 base 5."
-"Convert 0.625 (base 10) to base 2","0.101 (base 2)","0.110 (base 2)","0.011 (base 2)","0.111 (base 2)",A,"0.625 x 2 = 1.25 (1); 0.25 x 2 = 0.5 (0); 0.5 x 2 = 1.0 (1). Answer: 0.101."
-"Which of the following is equal to 1000 (base 2)?","6","7","8","9",C,"1000 base 2 = 1x8 + 0 + 0 + 0 = 8."
-"Express 47 (base 10) in base 8","55 (base 8)","57 (base 8)","56 (base 8)","65 (base 8)",B,"47/8 = 5 remainder 7. Answer: 57 base 8."
-"Convert 101100011 (base 2) to base 8","543 (base 8)","453 (base 8)","534 (base 8)","435 (base 8)",A,"Group in threes: 101 100 011 = 5, 4, 3. Answer: 543 base 8."
-"If y = 23 (base 5) + 101 (base 3), find y in base 2","10111","1110","11101","111100",B,"23 base 5 = 13 base 10; 101 base 3 = 10 base 10. Sum = 23 base 10 = 10111 base 2."
-"Evaluate (212) base 3 - (121) base 3 + (222) base 3","1020 (base 3)","1200 (base 3)","1010 (base 3)","2100 (base 3)",A,"212-121 = 021; 021+222 = 1020 base 3."
-"If X (base 4) + 34 (base 5) = 54 (base 6), find X","15","12","10","8",A,"34 base 5 = 19 base 10; 54 base 6 = 34 base 10. X = 34-19 = 15 base 10."
-"Convert 342 (base 6) to base 8","206 (base 8)","204 (base 8)","212 (base 8)","214 (base 8)",A,"342 base 6 = 3x36 + 4x6 + 2 = 134 base 10. 134/8 = 16 r 6; 16/8 = 2 r 0. Answer: 206 base 8."
-"What is 2434 (base 6) divided by 42 (base 6)?","35 (base 6)","23 (base 6)","52 (base 6)","55 (base 6)",A,"2434 base 6 = 586 base 10; 42 base 6 = 26 base 10. 586/26 = 22.5. Check by direct base 6 division: 35 base 6 = 23 base 10. 23 x 26 = 598 = 2434 base 6."
-"If P344 (base 6) - 23P2 (base 6) = 2PP2 (base 6), find P","5","2","3","4",A,"P344 - 23P2 = 2PP2. Testing P=5: 5344 - 2352 = 2552. Answer: P=5."
-"Convert 37 (base 8) to base 10","31","28","32","30",A,"3x8 + 7 = 24 + 7 = 31."
-"Convert 51 (base 7) to base 16","26","24","25","27",A,"51 base 7 = 5x7+1 = 36 base 10 = 24 base 16 (36/16 = 2 r 4)."
-"Convert 30 (base 6) to base 16","12","14","15","13",A,"30 base 6 = 18 base 10 = 12 base 16 (18/16 = 1 r 2)."
-"Convert 66 (base 9) to base 16","3E","3D","3C","3F",A,"66 base 9 = 6x9+6 = 60 base 10 = 3C base 16 (60/16 = 3 r 12 = C)."
-"Convert E81 (base 16) to base 10","3713","3714","3712","3710",A,"14x256 + 8x16 + 1 = 3584 + 128 + 1 = 3713."
-"Convert 101 (base 2) to base 16","5","7","8","6",A,"101 base 2 = 5 base 10 = 5 base 16."
-"Convert 102 (base 5) to base 16","1E","1D","1C","1B",A,"102 base 5 = 25+0+2 = 27 base 10 = 1B base 16 (27/16 = 1 r 11 = B)."
-"Convert 9A (base 16) to base 8","232","233","235","234",A,"9A base 16 = 154 base 10. 154/8 = 19 r 2; 19/8 = 2 r 3. Answer: 232 base 8."
-"Convert 634 (base 9) to base 2","1000000101","1000001000","1000000110","1000000111",A,"634 base 9 = 6x81+3x9+4 = 517 base 10. 517 in base 2 = 1000000101."
-"Convert 100 (base 2) to base 16","4","7","5","6",A,"100 base 2 = 4 base 10 = 4 base 16."
-"Convert 220 (base 3) to base 16","1A","19","1B","18",A,"220 base 3 = 2x9+2x3+0 = 24 base 10 = 18 base 16 (24/16 = 1 r 8)."
-"Convert 302 (base 6) to base 10","110","111","109","107",A,"3x36 + 0x6 + 2 = 108 + 0 + 2 = 110."
-"Convert 112 (base 5) to base 2","100010","100001","100011","100000",A,"112 base 5 = 25+5+2 = 32 base 10 = 100010 base 2."
-"Convert 10 (base 2) to base 5","2","4","10","3",A,"10 base 2 = 2 base 10 = 2 base 5."
-"Convert 20 (base 3) to base 10","6","5","7","3",A,"2x3 + 0 = 6."
-"Convert 200 (base 5) to base 2","110010","110100","110011","110101",A,"200 base 5 = 2x25 = 50 base 10 = 110010 base 2."
-"Convert 15 (base 6) to base 2","1101","1100","1011","1110",A,"15 base 6 = 1x6+5 = 11 base 10 = 1011 base 2."
-"Convert 103 (base 4) to base 2","10011","10100","10110","10101",A,"103 base 4 = 1x16+0x4+3 = 19 base 10 = 10011 base 2."
-"Convert 40 (base 9) to base 16","24","27","25","26",A,"40 base 9 = 36 base 10 = 24 base 16 (36/16 = 2 r 4)."
-"Convert AE (base 16) to base 8","256","261","257","260",A,"AE base 16 = 10x16+14 = 174 base 10. 174/8 = 21 r 6; 21/8 = 2 r 5. Answer: 256 base 8."
-"Convert 656 (base 8) to base 16","1AF","1B0","1AE","1B1",A,"656 base 8 = 6x64+5x8+6 = 430 base 10. 430/16 = 26 r 14 (E); 26/16 = 1 r 10 (A). Answer: 1AE base 16."
-"Convert 184 (base 9) to base 2","10100000","10110000","10100001","10100010",A,"184 base 9 = 1x81+8x9+4 = 157 base 10 = 10011101 base 2. Check: 157 = 128+16+8+4+1 = 10011101."
-"Evaluate (212) base 3 - (121) base 3 + (222) base 3","1020 (base 3)","1200 (base 3)","1010 (base 3)","2100 (base 3)",A,"212-121 = 021; 021+222 = 1020 base 3."
-"Convert 77 (base 10) to base 2","1001101","111001","100110","10101",A,"77/2 = 38 r 1; 38/2 = 19 r 0; 19/2 = 9 r 1; 9/2 = 4 r 1; 4/2 = 2 r 0; 2/2 = 1 r 0; 1/2 = 0 r 1. Answer: 1001101."
-"If 1001011 (base 2) = M5 (base 10), find M","7","8","9","6",A,"1001011 base 2 = 75 base 10. M5 means M x 10 + 5 = 75, so M = 7."
-"Given that 4P4 (base 5) = 119 (base 10), find P","3","4","5","6",A,"4P4 base 5 = 4x25 + Px5 + 4 = 104 + 5P. 104+5P = 119, so 5P = 15, P = 3."
-"Find the missing number: 4321 (base 7) + 1234 (base 7) + ____ = 12341 (base 7)","5556","3453","6016","13453",A,"4321+1234 = 5555 base 7. 12341 - 5555 = 5556 base 7."
-"Arrange in ascending order: 22 (base 4), 27 (base 8), 23 (base 5)","22 base 4, 23 base 5, 27 base 8","23 base 5, 22 base 4, 27 base 8","27 base 8, 22 base 4, 23 base 5","22 base 4, 27 base 8, 23 base 5",A,"22 base 4 = 10; 23 base 5 = 13; 27 base 8 = 23. Order: 10, 13, 23."
+question_text,option_a,option_b,option_c,option_d,correct,explanation,topic,diagram_url
+"If 263 + 441 = 714, what number base has been used",12,11,10,9,D,"In base b: 6b² + 10b + 4 = 7b² + b + 4, so b² = 9b, giving b = 9.",Number Bases,
+"A trader in a country where their currency MONT (M) is in base five bought 103₅ oranges at M14₅ each. If he sold the oranges at M24₅ each, what will be his gain?",M103₅,M1030₅,M102₅,M200₂,B,Gain per orange = 24₅ − 14₅ = 10₅. Total gain = 103₅ × 10₅ = 1030₅.,Number Bases,
+"In the equation below, solve for x if all the numbers are in base 2: 11/x = 1000/(x+101)",101,11,110,111,B,"In base 10: 3/x = 8/(x+5), so 3x + 15 = 8x, giving x = 3 = 11₂.",Number Bases,
+Evaluate (212)₃ − (121)₃ + (222)₃,(313)₃,(1000)₃,(1020)₃,(1222)₃,C,In base 10: 23 − 16 + 26 = 33 = (1020)₃.,Number Bases,
+"If 2257 is the result of subtracting 4577 from 7056 in base n, find n.",8,9,10,11,A,"Units column: n + 6 − 7 = 7, so n = 8.",Number Bases,
+Calculate 3310₅ − 1442₅?,1313₅,2113₅,4302₅,1103₅,A,In base 10: 455 − 247 = 208 = 1313₅.,Number Bases,
+"If 1011₂ + X₇ = 25₁₀, solve for X?",14,20,24,25,B,"1011₂ = 11, so X₇ = 25 − 11 = 14 = 20₇.",Number Bases,
+Divide 2434₆ by 42₆?,23₆,35₆,52₆,56₆,B,In base 10: 598 ÷ 26 = 23 = 35₆.,Number Bases,
+"If 2₉ × (Y3)₉ = 3₉ × (Y3)₅, find the value of Y?",4,3,2,1,D,"LHS = 2(9Y + 3) = 18Y + 6. RHS = 3(5Y + 3) = 15Y + 9. So 3Y = 3, giving Y = 1.",Number Bases,
+"If 314₁₀ − 256₇ = 340ₓ, find x?",7,8,9,10,A,"256₇ = 139, so 340ₓ = 314 − 139 = 175. Then 3x² + 4x = 175, giving x = 7.",Number Bases,
+"If P344₆ − 23P2₆ = 2PP2₆, find the value of digit P",2,3,4,5,D,"With P = 5: 1216 − 572 = 644 in base 10, and 2PP2₆ = 644.",Number Bases,
+Simplify 213₄ × 23₄,10311₄,10321₄,12231₄,13211₄,C,In base 10: 39 × 11 = 429 = 12231₄.,Number Bases,
+The sum of four numbers is 1214₅. What is the average expressed in base five,411,401,141,114,C,1214₅ = 184 in base 10. Average = 184 ÷ 4 = 46 = 141₅.,Number Bases,
+Find x and y respectively in the subtraction below carried out in base 5: 4243₅ − 13x4₅ = y344₅,"2, 4","3, 2","4, 2","4, 3",C,"In base 10: 573 − (204 + 5x) = 125y + 99, giving 54 − x = 25y, so x = 4, y = 2.",Number Bases,
+"If 321₄ is divided by 23₄ and leaves a remainder r, what is the value of r?",2,0,3,1,A,In base 10: 57 ÷ 11 leaves remainder 2.,Number Bases,
+Find the value of m if 13ₘ + 24ₘ = 41ₘ,5,2,6,8,C,"Units: 3 + 4 = 7 = m + 1, so m = 6.",Number Bases,
+Compute 110011₂ + 11111₂,1010010₂,1001010₂,1000110₂,1000100₂,A,In base 10: 51 + 31 = 82 = 1010010₂.,Number Bases,
+"If (K2)₆ × 3₆ = 3₅(K4)₅, what is the value of K?",2,4,1,3,A,"LHS = 3(6K + 2) = 18K + 6. RHS = 3(5K + 4) = 15K + 12. So 3K = 6, giving K = 2.",Number Bases,
+Evaluate 1011₂² − 101₂²,110000₂,110₂,1100000₂,11000₂,C,In base 10: 11² − 5² = 121 − 25 = 96 = 1100000₂.,Number Bases,
+"Add 1101₂, 10111₂ and 111₂",111011₂,110110₂,101011₂,101010₂,C,In base 10: 13 + 23 + 7 = 43 = 101011₂.,Number Bases,
+Subtract 16418₉ from 18630₉,1121₉,2112₉,2113₉,2211₉,D,In base 10: 1434 − 1259 = 175 = 2211₉.,Number Bases,
+If 55ₓ + 52ₓ = 77₁₀ find x,5,6,7,10,C,"(5x + 5) + (5x + 2) = 77, so 10x = 70, giving x = 7.",Number Bases,
+Find the value of 110111₂ + 10100₂,1001011₂,1001111₂,1101011₂,100101₂,A,In base 10: 55 + 20 = 75 = 1001011₂.,Number Bases,
+The currency used in a country is called 'Matimalik' (M) and is of base seven. A lady in that country bought 4 bags of rice at M56 per bag and 3 tins of milk at M4 per tin. What is the total cost of the items she bought.,M246₇,M242₇,M236₇,M341₇,D,Rice = 4 × 56₇ = 4 × 41 = 164. Milk = 3 × 4 = 12. Total = 176 = 341₇.,Number Bases,
+Simplify 23₄ × 22₄,1132₄,1223₄,1232₄,1123₄,C,In base 10: 11 × 10 = 110 = 1232₄.,Number Bases,
+The base in which the operation below was performed was: 1101.01 + 1110.11 = 11011.10,6,2,4,5,B,"The operation uses only the digits 0 and 1, so the base must be 2.",Number Bases,
+Calculate 243ₛᵢₓ − 243բᵢᵥₑ expressing your answer in base 10.,0,1,26,46,C,"243₆ = 99 and 243₅ = 73, so 99 − 73 = 26.",Number Bases,
+"In base ten, the number 101101 (base 2) equals",15,4,45,32,C,101101₂ = 32 + 8 + 4 + 1 = 45.,Number Bases,
+Write the decimal number 39 to base 2,100111,110111,111001,100101,A,39 = 32 + 4 + 2 + 1 = 100111₂.,Number Bases,
+The number 25 when converted from the tens and units base to the binary base (base two) is one of the following,10010,111011,111000,11001,D,25 = 16 + 8 + 1 = 11001₂.,Number Bases,
+Find x if (x_base 4)² = 100100_base 2,6,15,100,210,A,"100100₂ = 36, so x_base 4 = 6. Note: the site marks B (15) here, but 15² ≠ 36 — the correct value is 6.",Number Bases,
+Convert 241 in base 5 to base 8,71₈,107₈,176₈,241₈,B,"241₅ = 71 in base 10, and 71 = 107₈.",Number Bases,
+"If 12ₑ = X₇, find x where e = 12",20,15,14,12,A,"12₁₂ = 14 in base 10, and 14 = 20₇.",Number Bases,
+Find n if 34ₙ = 10011₂,5,6,7,8,A,"10011₂ = 19, so 3n + 4 = 19, giving n = 5.",Number Bases,
+Change 71₁₀ to base 8,107₈,106₈,71₈,17₈,A,71 = 64 + 7 = 107₈.,Number Bases,
+"If (1P03)₄ = 115₁₀, find P",0,1,2,3,D,"64 + 16P + 3 = 115, so 16P = 48, giving P = 3.",Number Bases,
+Convert 2232₄ to a number in base six,540₆,254₆,553₆,450₆,D,"2232₄ = 174 in base 10, and 174 = 450₆.",Number Bases,
+"If X₁₀ = 1214₅, find x.",124,121,184,180,C,1214₅ = 125 + 50 + 5 + 4 = 184.,Number Bases,
+"If 125ₓ = 20₁₀, find x.",2,3,4,5,B,"x² + 2x + 5 = 20, so x² + 2x − 15 = 0, giving x = 3.",Number Bases,
+"Find r, if 6r7₈ = 511₉.",6,5,3,2,C,"6r7₈ = 391 + 8r and 511₉ = 415, so 8r = 24, giving r = 3.",Number Bases,
+"If 2q3₅ = 77₈, find q.",2,1,4,0,A,"2q3₅ = 53 + 5q and 77₈ = 63, so 5q = 10, giving q = 2.",Number Bases,
+Convert 112₆ to a number in base three,2211,2121,1212,1122,D,"112₆ = 44 in base 10, and 44 = 1122₃.",Number Bases,
+"If 110001₂ − x₁₀ = 10101₂, find x.",28,32,49,21,A,"110001₂ = 49 and 10101₂ = 21, so x = 49 − 21 = 28.",Number Bases,
+If x₁₀ = 23₅. Find x.,15,12,14,13,D,23₅ = 10 + 3 = 13.,Number Bases,
+"Add 54ₑᵢ₉ₕₜ and 67ₑᵢ₉ₕₜ, giving your answer in base eight.",111,121,123,143,D,In base 10: 44 + 55 = 99 = 143₈.,Number Bases,
+Find y if y₁₀ = 4020₆.,806,800,876,720,C,4020₆ = 864 + 12 = 876.,Number Bases,
+Find the sum of 10023₄ and 21211₄.,32232₄,31334₄,21300₄,31300₄,D,In base 10: 267 + 613 = 880 = 31300₄.,Number Bases,
+Find n if 34ₙ = 10011₂.,4,5,6,8,B,"10011₂ = 19, so 3n + 4 = 19, giving n = 5.",Number Bases,
+Convert 4104₅ to Octal,1021₈,1176₈,2012₈,554₈,A,"4104₅ = 529 in base 10, and 529 = 1021₈.",Number Bases,
+"If 121ₜₕᵣₑₑ − Xₜₕᵣₑₑ = 11ₜₕᵣₑₑ, find X?",011 three,110 three,121 three,101 three,B,"121₃ = 16 and 11₃ = 4, so X = 16 − 4 = 12 = 110₃.",Number Bases,

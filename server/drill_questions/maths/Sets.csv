@@ -1,61 +1,48 @@
-question_text,option_a,option_b,option_c,option_d,correct,explanation
-"If A = {1, 2, 3, 4} and B = {3, 4, 5, 6}, find A ∪ B","{1, 2, 3, 4, 5, 6}","{3, 4}","{1, 2, 5, 6}","{1, 2, 3, 4}",A,"Union combines all elements in both sets without repetition."
-"If A = {1, 2, 3, 4} and B = {3, 4, 5, 6}, find A ∩ B","{3, 4}","{1, 2, 3, 4, 5, 6}","{1, 2, 5, 6}","{1, 2, 3, 4}",A,"Intersection contains elements common to both sets."
-"If A = {1, 2, 3, 4} and B = {3, 4, 5, 6}, find A - B","{1, 2}","{3, 4}","{5, 6}","{1, 2, 3, 4}",A,"A - B contains elements in A but not in B."
-"If A = {1, 2, 3, 4} and B = {3, 4, 5, 6}, find B - A","{5, 6}","{1, 2}","{3, 4}","{1, 2, 3, 4}",A,"B - A contains elements in B but not in A."
-"If U = {1, 2, 3, 4, 5, 6, 7, 8} and A = {1, 2, 3, 4}, find A'","{5, 6, 7, 8}","{1, 2, 3, 4}","{1, 2, 3, 4, 5, 6, 7, 8}","{ }",A,"Complement of A contains elements in U not in A."
-"If A = {a, b, c} and B = {b, c, d}, find n(A ∪ B)","4","3","5","6",A,"A ∪ B = {a, b, c, d}, so n = 4."
-"If A = {1, 2, 3, 4, 5} and B = {2, 4, 6}, find n(A ∩ B)","2","1","3","4",A,"A ∩ B = {2, 4}, so n = 2."
-"If n(A) = 10, n(B) = 15 and n(A ∩ B) = 5, find n(A ∪ B)","20","25","30","15",A,"n(A ∪ B) = n(A) + n(B) - n(A ∩ B) = 10 + 15 - 5 = 20."
-"If n(A) = 20, n(B) = 25 and n(A ∪ B) = 40, find n(A ∩ B)","5","10","15","20",A,"n(A ∩ B) = n(A) + n(B) - n(A ∪ B) = 20 + 25 - 40 = 5."
-"If n(A ∪ B) = 50, n(A) = 30, n(B) = 35, find n(A ∩ B)","15","20","10","25",A,"n(A ∩ B) = 30 + 35 - 50 = 15."
-"In a class of 40 students, 25 like Maths and 20 like English. If 10 like both, how many like neither?","5","10","15","20",A,"n(M ∪ E) = 25 + 20 - 10 = 35. Neither = 40 - 35 = 5."
-"In a class of 50 students, 30 play football and 25 play basketball. If 10 play both, how many play neither?","5","10","15","20",A,"n(F ∪ B) = 30 + 25 - 10 = 45. Neither = 50 - 45 = 5."
-"In a survey of 100 people, 60 like tea and 50 like coffee. If 30 like both, how many like neither?","20","30","10","40",A,"n(T ∪ C) = 60 + 50 - 30 = 80. Neither = 100 - 80 = 20."
-"In a group of 80 students, 45 study Physics, 35 study Chemistry and 20 study both. How many study neither?","20","30","10","40",A,"n(P ∪ C) = 45 + 35 - 20 = 60. Neither = 80 - 60 = 20."
-"How many subsets does a set with 4 elements have?","16","8","12","20",A,"Number of subsets = 2^n = 2^4 = 16."
-"The number of proper subsets of a set with n elements is","2^n - 1","2^n","2^n + 1","n^2",A,"Proper subsets exclude the set itself, so 2^n - 1."
-"If A and B are disjoint sets, then n(A ∪ B) =","n(A) + n(B)","n(A) - n(B)","n(A) x n(B)","n(A) / n(B)",A,"For disjoint sets, no intersection, so n(A ∪ B) = n(A) + n(B)."
-"If A and B are disjoint sets, then A ∩ B =","Empty set","{0}","{1}","Universal set",A,"Disjoint sets have no common elements, so intersection is empty."
-"Two sets A and B are equal if","They contain exactly the same elements","They have the same number of elements","They are both subsets of U","They are both empty sets",A,"Equal sets contain the same elements regardless of order."
-"If A is a subset of B, then A ∪ B =","B","A","U","Empty set",A,"All elements of A are in B, so union is B."
-"If A is a subset of B, then A ∩ B =","A","B","U","Empty set",A,"All elements of A are in B, so intersection is A."
-"The universal set is","The set of all elements under consideration","The empty set","A subset of every set","A proper subset of every set",A,"Universal set contains all elements being considered."
-"The complement of the universal set is","The empty set","The universal set","A subset","A proper subset",A,"U' = { }, since no elements exist outside U."
-"If U = {1,2,3,4,5} and A = {1,2,3}, find A'","{4,5}","{1,2,3}","{1,2,3,4,5}","{ }",A,"Complement contains elements in U but not in A."
-"In a Venn diagram, the region outside both circles represents","Neither A nor B","A ∪ B","A ∩ B","Both A and B",A,"Elements outside both circles belong to neither set."
-"In a Venn diagram, the region where two circles overlap represents","A ∩ B","A ∪ B","Neither A nor B","The complement of A",A,"Overlap shows elements common to both sets."
-"The number of elements in a set A is denoted by","n(A)","A'","U","A subset",A,"n(A) is the cardinality of set A."
-"Which of the following is an empty set?","{ }","{0}","{1}","{x: x is a natural number}",A,"Empty set has no elements."
-"The set of all natural numbers is an example of","An infinite set","A finite set","An empty set","A universal set",A,"Natural numbers have no end, so infinite."
-"A set with no element is called","An empty set","A singleton set","A universal set","A finite set",A,"Empty set has zero elements."
-"A set with exactly one element is called","A singleton set","An empty set","A universal set","An infinite set",A,"Singleton has exactly one element."
-"If A = {1, 2} and B = {2, 1}, then A = B","True","False","Cannot determine","Only if elements are in order",A,"Sets are equal regardless of order."
-"If A = {1, 2} and B = {1, 2, 3}, then A ⊂ B","True","False","Cannot determine","Only if n(A) = n(B)",A,"Every element of A is in B, so A is a proper subset."
-"Which of the following is NOT a subset of {1, 2, 3}?","{1, 2, 3, 4}","{1}","{1, 2}","{1, 2, 3}",A,"{1,2,3,4} has element 4 not in the original set."
-"Two sets A and B are equivalent if","They have the same number of elements","They have the same elements","They are both subsets of U","They are disjoint",A,"Equivalent sets have the same cardinality."
-"If n(A) = n(B) and A and B are disjoint, then n(A ∪ B) =","2n(A)","n(A)","n(A)/2","n(A)^2",A,"For disjoint sets with equal cardinality, n(A ∪ B) = n(A) + n(B) = 2n(A)."
-"In a survey of 60 people, 35 read newspaper A, 25 read B and 15 read both. How many read at least one?","45","50","55","40",A,"n(A ∪ B) = 35 + 25 - 15 = 45."
-"In a survey of 60 people, 35 read newspaper A, 25 read B and 15 read both. How many read neither?","15","10","20","5",A,"Neither = 60 - 45 = 15."
-"In a class of 35 students, 18 like rice, 20 like beans and 8 like both. How many like neither?","5","10","15","20",A,"n(R ∪ B) = 18 + 20 - 8 = 30. Neither = 35 - 30 = 5."
-"If U = {1,2,3,4,5,6}, A = {1,2,4} and B = {2,3,5}, find (A ∪ B)'","{6}","{1,3,4,5}","{2}","{1,2,3,4,5}",A,"A ∪ B = {1,2,3,4,5}. Complement = {6}."
-"If U = {1,2,3,4,5,6}, A = {1,2,4} and B = {2,3,5}, find A' ∩ B'","{6}","{1,3,4,5}","{2}","{1,2,3,4,5}",A,"A' = {3,5,6}; B' = {1,4,6}. Intersection = {6}."
-"If A = {x: x is even, x < 10}, find A","{2,4,6,8}","{2,4,6,8,10}","{1,3,5,7,9}","{0,2,4,6,8}",A,"Even numbers less than 10 are 2, 4, 6, 8."
-"If B = {x: x is prime, x < 15}, find B","{2,3,5,7,11,13}","{1,2,3,5,7,11,13}","{2,3,5,7,11}","{3,5,7,11,13}",A,"Primes less than 15: 2,3,5,7,11,13."
-"If C = {x: x is a multiple of 3, x < 20}, find n(C)","6","5","7","8",A,"Multiples of 3 less than 20: 3,6,9,12,15,18 = 6 elements."
-"In a class of 45 students, 25 study Biology, 20 study Chemistry and 10 study both. How many study neither?","10","15","5","20",A,"n(B ∪ C) = 25 + 20 - 10 = 35. Neither = 45 - 35 = 10."
-"In a group of 100 tourists, 60 speak English, 50 speak French and 30 speak both. How many speak neither?","20","30","10","40",A,"n(E ∪ F) = 60 + 50 - 30 = 80. Neither = 100 - 80 = 20."
-"If n(U) = 50, n(A) = 20 and n(A') =","30","20","50","10",A,"n(A') = n(U) - n(A) = 50 - 20 = 30."
-"The set of all elements in A or B or both is called","A ∪ B","A ∩ B","A - B","A'",A,"Union contains all elements in A or B."
-"The set of all elements in A and B is called","A ∩ B","A ∪ B","A - B","A'",A,"Intersection contains elements in both."
-"The number of subsets of a set with 5 elements is","32","25","10","64",A,"2^5 = 32."
-"The number of subsets of a set with 3 elements is","8","6","9","12",A,"2^3 = 8."
-"If A = {1,2,3} and B = {4,5}, find n(A x B)","6","5","3","9",A,"n(A x B) = n(A) x n(B) = 3 x 2 = 6."
-"If A = {1,2,3,4,5} and B = {2,4,6,8}, find A ∩ B","{2,4}","{1,3,5}","{6,8}","{1,2,3,4,5,6,8}",A,"Common elements are 2 and 4."
-"If A = {1,2,3,4,5} and B = {2,4,6,8}, find A ∪ B","{1,2,3,4,5,6,8}","{2,4}","{1,3,5}","{6,8}",A,"Union combines all elements."
-"If A = {1,2,3,4,5} and B = {2,4,6,8}, find A - B","{1,3,5}","{2,4}","{6,8}","{1,2,3,4,5,6,8}",A,"Elements in A not in B are 1,3,5."
-"If A = {1,2,3,4,5} and B = {2,4,6,8}, find B - A","{6,8}","{2,4}","{1,3,5}","{1,2,3,4,5,6,8}",A,"Elements in B not in A are 6,8."
-"In a class of 30 students, 18 like Mathematics, 15 like Physics and 8 like both. How many like only Mathematics?","10","8","7","15",A,"Only Maths = 18 - 8 = 10."
-"In a class of 30 students, 18 like Mathematics, 15 like Physics and 8 like both. How many like only Physics?","7","8","10","15",A,"Only Physics = 15 - 8 = 7."
-"If U = {1,2,3,4,5,6,7,8,9,10}, A = {1,2,3,4} and B = {3,4,5,6}, find (A ∩ B)'","{1,2,5,6,7,8,9,10}","{3,4}","{1,2,3,4,5,6}","{7,8,9,10}",A,"A ∩ B = {3,4}. Complement = {1,2,5,6,7,8,9,10}."
-"In a school of 500 students, 300 play football, 200 play basketball and 100 play both. How many play neither?","100","50","150","200",A,"n(F ∪ B) = 300 + 200 - 100 = 400. Neither = 500 - 400 = 100."
+question_text,option_a,option_b,option_c,option_d,correct,explanation,topic,diagram_url
+"If U = {1,2,3,6,7,8,9,10} is the universal set, E = {0,4,6,8,10} and F = {x: x is odd}. Find (E ∩ F)' where ' means the complement of a set.",{0},U,{8},∅,B,"E contains only even numbers and 0, while F contains only odd numbers, so E ∩ F = ∅. Hence (E ∩ F)' = U.",Sets,
+"Given that for sets A and B, in a universal set E, A ⊆ B then A ∩ B' is",A,∅,B,E,B,"Since A ⊆ B, no element of A lies outside B, so A ∩ B' = ∅.",Sets,
+"If S = {x: x² = 9, x > 4}, then S is equal to",∅,{0},∅,{9},C,"x² = 9 gives x = 3 or x = -3, neither of which is > 4, so S = ∅.",Sets,
+"If U = {S,P,L,E,N,D,O,U,R}, X = {S,P,E,N,D}, Y = {S,E,N,O,U}, Z = {P,N,O,U,R}. Find X ∩ (Y ∪ Z).","{P,O,U,R}","{S,P,D,R}","{P,N,D}","{N,D,U}",C,"Y ∪ Z = {S,E,N,O,U,P,R}, so X ∩ (Y ∪ Z) = {S,P,E,N}. Note: this is not among the options; the marked answer C equals X ∩ Z.",Sets,
+"Given the universal set U = {1,2,3,4,5,6}, and the sets P = {1,2,3,4}, Q = {3,4,5} and R = {2,4,6}. Find P ∪ (Q ∩ R).",{4},"{1,2,3,4}","{1,2,3,5,6}","{1,2,3,4,5,6}",B,"Q ∩ R = {4}, so P ∪ (Q ∩ R) = {1,2,3,4}.",Sets,
+"In the Venn diagram below, the shaded region is",(P ∩ Q) ∪ R,(P ∩ Q) ∩ R,(P ∩ Q') ∩ R,(P ∩ Q') ∪ R,C,"The shaded region is the part of P and R that lies outside Q, i.e. (P ∩ Q') ∩ R.",Sets,https://prep50.sfo3.digitaloceanspaces.com/prep50/mathematics-6-1764771824244.png
+"If U = {1,2,3,4,5,6}, P = {3,4,5}, Q = {2,4,6} and R = {1,2,3,4}, list elements of {P ∪ Q}' ∩ R.","{1,2,3,4,5,6}","{1,2,3,4}",{1},∅,C,"P ∪ Q = {2,3,4,5,6}, so {P ∪ Q}' = {1}. Then {1} ∩ R = {1}.",Sets,
+"Let P = {1,2,u,v,w,x}, Q = {2,3,u,v,w,5,6,y} and R = {2,3,4,v,x,y}. Determine (P − Q) ∩ R.","{1,x}","{x,y}",{x},∅,C,"P − Q = {1,x}, so (P − Q) ∩ R = {x}.",Sets,
+"Given U = {Even numbers between 0 and 30}, P = {Multiples of 6 between 0 and 30}, Q = {Multiples of 4 between 0 and 30}. Find (P ∪ Q)'.","{0,2,6,22,26}","{2,4,14,18,26}","{2,10,14,22,26}","{0,10,14,22,26}",C,"P ∪ Q = {4,6,8,12,16,18,20,24,28}, so (P ∪ Q)' = {2,10,14,22,26}. Note: the question as printed says 'Find P∪Q', but the marked answer is its complement.",Sets,
+The shaded region in the Venn diagram below is,P' ∩ (Q ∩ R),P ∩ Q,P ∩ (Q ∪ R),(P ∪ Q) ∩ R,A,"The shaded region is the part common to Q and R that lies outside P, i.e. P' ∩ (Q ∩ R).",Sets,https://prep50.sfo3.digitaloceanspaces.com/prep50/mathematics-10-1764771824246.png
+"Given: P = {1,3,5,7,9,11} and Q = {2,4,6,8,10,12}, Determine the relationship between P and Q.",P ∩ Q = ∅,P ⊂ Q,Q ⊂ P,P = Q,A,"P contains only odd numbers and Q only even numbers, so they have no element in common: P ∩ Q = ∅.",Sets,
+"If X = {all perfect squares less than 40} and Y = {all odd numbers from 1 to 15}, find X ∩ Y.","{3,9}",{9},"{9,25}","{1,9}",D,"X = {1,4,9,16,25,36} and Y = {1,3,5,7,9,11,13,15}, so X ∩ Y = {1,9}.",Sets,
+"If X = {n² + 1 : n = 0,2,3} and Y = {n + 1 : n = 2,3,5}, find X ∩ Y.","{1,3}","{5,10}",∅,"{4,6}",C,"X = {1,5,10} and Y = {3,4,6}, so X ∩ Y = ∅.",Sets,
+"If X = {n² + 1 : n is a positive integer and 1 ≤ n ≤ 5}, Y = {3n : n is a positive integer and 1 ≤ n ≤ 5}. Find X ∩ Y.","{5,10}","{5,10,15}","{2,5,10}","{5,10,15,20}",A,"X = {2,5,10,17,26} and Y = {3,6,9,12,15}, so as printed X ∩ Y = ∅, which is not among the options. The marked answer A would be correct if Y were {5n : 1 ≤ n ≤ 5}.",Sets,
+"From the Venn diagram below, the complement of the set {P ∩ Q'} is given by","{a,c,d,e}","{b,d}","{a,e}",{c},A,"From the diagram U = {a,b,c,d,e} and P ∩ Q' = {b}, so its complement is {a,c,d,e}.",Sets,https://prep50.sfo3.digitaloceanspaces.com/prep50/mathematics-16-1764771824246.png
+"I. S ∩ T ∩ W = S  II. S ∪ T ∪ W = W  III. T ∩ W = S. If S ⊂ T ⊂ W, which of the above statements are true?",I and II,I and III,II and III,"I, II and III",A,"Since S ⊂ T ⊂ W, S ∩ T ∩ W = S and S ∪ T ∪ W = W, but T ∩ W = T, not S. So only I and II are true.",Sets,
+"P, Q and R are subsets of the universal set U. The Venn diagram showing the relationship {P ∩ Q}' ∪ R is.",https://prep50.sfo3.digitaloceanspaces.com/prep50/mathematics-18_option_1-1764771824250.png,https://prep50.sfo3.digitaloceanspaces.com/prep50/mathematics-18_option_2-1764771824250.png,https://prep50.sfo3.digitaloceanspaces.com/prep50/mathematics-18_option_3-1764771824250.png,https://prep50.sfo3.digitaloceanspaces.com/prep50/mathematics-18_option_4-1764771824250.png,C,"Note: as printed, {P ∩ Q}' ∪ R should shade almost everything except the part of P ∩ Q outside R. The marked diagram C actually shades only the part of R outside P and Q, i.e. R − (P ∪ Q).",Sets,https://prep50.sfo3.digitaloceanspaces.com/prep50/mathematics-18_option_3-1764771824250.png
+"If P = {x: x is odd, -1 < x ≤ 20} and Q = {y: y is prime, -2 < y ≤ 25}. Find P ∩ Q.","{2,3,5,7,11,13,17,19}","{3,5,7,11,17,19}","{3,5,11,13,17,19}","{3,5,7,11,13,17,19}",D,"P = {1,3,5,7,9,11,13,15,17,19} and Q = {2,3,5,7,11,13,17,19,23}, so P ∩ Q = {3,5,7,11,13,17,19}.",Sets,
+"If P = {1,2,3,4,5} and P ∪ Q = {1,2,3,4,5,6,7}, list the elements in Q.","{6,7}","{5,7}",{6},{7},A,"Q must contain 6 and 7, the elements in P ∪ Q that are not in P. Note: P ∪ Q alone does not fix Q uniquely; {6,7} is the set of elements Q must contain.",Sets,
+"From the Venn diagram, the shaded parts represent",(P ∪ Q) ∪ (P ∪ R),(P ∩ Q) ∩ (P ∩ R),(P ∩ Q) ∪ (P ∩ R),(P ∪ Q) ∩ (P ∪ R),C,"The shaded regions are the overlap of P with Q and the overlap of P with R, i.e. (P ∩ Q) ∪ (P ∩ R).",Sets,https://prep50.sfo3.digitaloceanspaces.com/prep50/mathematics-21-1764771824251.png
+"If U = {x : x is a positive integer less than 10} and P = {x : x is a prime factor of 30}, find the complement of P.","{1,4,7,8,9}","{1,2,4,7,8,9}","{1,2,4,6,7,8,9}","{1,4,6,7,8,9}",D,"U = {1,2,3,4,5,6,7,8,9} and P = {2,3,5}, so P' = {1,4,6,7,8,9}.",Sets,
+"If E ⊆ G ⊆ U is the universal set, then the shaded Venn diagram representing U − E or Eᶜ is",https://prep50.sfo3.digitaloceanspaces.com/prep50/mathematics-23_option_1-1764771824254.png,https://prep50.sfo3.digitaloceanspaces.com/prep50/mathematics-23_option_2-1764771824255.png,https://prep50.sfo3.digitaloceanspaces.com/prep50/mathematics-23_option_3-1764771824255.png,https://prep50.sfo3.digitaloceanspaces.com/prep50/mathematics-23_option_4-1764771824255.png,D,"Eᶜ is everything in U outside E, so the shading covers the whole rectangle except the innermost circle E.",Sets,https://prep50.sfo3.digitaloceanspaces.com/prep50/mathematics-23_option_4-1764771824255.png
+Given U = {x: x is a positive integer less than 15} and P = {x: x is even number from 1 to 14}. Find the complement of P.,"{1,3,5,7,9,11,13,15}","{2,3,5,7,9,11,13}","{1,3,5,7,9,11,13}","{2,3,5,7,11,13,15}",C,"U = {1,2,3,4,5,6,7,8,9,10,11,12,13,14} and P = {2,4,6,8,10,12,14}, so P' = {1,3,5,7,9,11,13}.",Sets,
+If Q is a factor of 18 and T is prime numbers between 2 and 18. What is Q ∩ T?,"{2,3}","{2,3,18}","{2,3,9}","{2,3,6}",A,"Q = {1,2,3,6,9,18} and T = {2,3,5,7,11,13,17}, so Q ∩ T = {2,3}.",Sets,
+"Given T = {even numbers from 1 to 12}, N = {common factors of 6, 8 and 12}. Find T ∩ N.","{2,3}","{2,3,4}","{3,4,6}",{2},D,"T = {2,4,6,8,10,12} and N = {1,2}, so T ∩ N = {2}.",Sets,
+"If the universal set μ = {x : 1 ≤ x ≤ 20} and A = {y : multiple of 3}, B = {z : odd numbers}. Find A ∩ B.","{1,3,6}","{3,5,9,12}","{3,9,15}","{2,3,9}",C,"A = {3,6,9,12,15,18} and B = {1,3,5,7,9,11,13,15,17,19}, so A ∩ B = {3,9,15}.",Sets,
+Which one of the following gives the members of the set A' ∩ B ∩ C?,∅,{s},"{t,u}","{y,z}",A,"From the diagram, B ∩ C = {u}, and u lies inside A, so no element of B ∩ C lies outside A. Hence A' ∩ B ∩ C = ∅.",Sets,https://prep50.sfo3.digitaloceanspaces.com/prep50/mathematics-27-1764771824256.png
+"In a class of 40 students, 32 studied Mathematics, 24 studied Physics and 4 studied neither of both. How many students studied only Mathematics?",10,12,20,32,B,Both subjects = 32 + 24 − (40 − 4) = 20. Only Mathematics = 32 − 20 = 12.,Sets,
+"In the Venn diagram above, the shaded region is",(P ∩ Q)' ∩ R,(P ∪ Q) ∩ R,(P ∩ Q) ∪ R,(P ∪ R)' ∩ Q,D,"The shaded region is the part of Q that lies outside both P and R, i.e. (P ∪ R)' ∩ Q.",Sets,https://prep50.sfo3.digitaloceanspaces.com/prep50/mathematics-30-1764771824257.png
+"In a survey of all the inhabitants of a certain town, it was revealed that 82% speak English, 18% French and 10% neither of the foreign languages. Find the percentage of the people who speak the two foreign languages.",82%,72%,10%,8%,C,Both languages = 82 + 18 − (100 − 10) = 10%.,Sets,
+An empty set is defined as,{0},{∅},0,∅,D,"An empty set is a set with no elements, denoted ∅.",Sets,
+"If U = {0,2,3,6,7,8,9,10} is the universal set, E = {0,4,6,8,10} and F = {x : x² = 2⁶, x is odd}. Find (E ∩ F)' where ' means the complement of a set.",{0},U,{8},∅,B,"x² = 2⁶ gives x = 8 or x = -8, neither odd, so F = ∅. Hence E ∩ F = ∅ and (E ∩ F)' = U.",Sets,
+"Given that for sets A and B, in a universal set E, A ⊆ B then A ∩ (A ∩ B)' is",A,∅,B,E,B,"Since A ⊆ B, A ∩ B = A, so (A ∩ B)' = A'. Hence A ∩ A' = ∅.",Sets,
+"If S = {x : x² = 9, x > 4}, then S is equal to",0,{0},∅,{∅},C,"x² = 9 gives x = 3 or x = -3, neither of which is > 4, so S = ∅.",Sets,
+"If U = {S,P,L,E,N,D,O,U,R}, X = {S,P,E,N,D}, Y = {S,E,N,O,U}, Z = {P,N,O,U,R}. Find X ∩ (Y' ∪ Z).","{P,O,U,R}","{S,P,D,R}","{P,N,D}","{N,D,U}",C,"Y' = {P,L,D,R}, so Y' ∪ Z = {P,L,D,R,N,O,U}. Then X ∩ (Y' ∪ Z) = {P,N,D}.",Sets,
+"Given U = {Even numbers between 0 and 30}, P = {Multiples of 6 between 0 and 30}, Q = {Multiples of 4 between 0 and 30}. Find (P ∪ Q)ᶜ.","{0,2,6,22,26}","{2,4,14,18,26}","{2,10,14,22,26}","{0,10,14,22,26}",C,"P ∪ Q = {4,6,8,12,16,18,20,24,28}, so (P ∪ Q)ᶜ = {2,10,14,22,26}.",Sets,
+"In a science class of 42 students each student offers at least one of mathematics and physics. If 22 students offer physics and 28 students offers mathematics, find how many students that offers physics only?",6,8,12,14,D,Both subjects = 22 + 28 − 42 = 8. Physics only = 22 − 8 = 14.,Sets,
+Four members of a school first eleven cricket team are also members of the first fourteen rugby team. How many of the boys play for at least one of the two teams?,25,21,16,3,B,At least one = 11 + 14 − 4 = 21.,Sets,
+"A survey of 100 students in an institution shows that 80 students speak Hausa and 20 students speak Igbo, while only 9 students speak both languages. How many students speak neither Hausa nor Igbo?",0,9,11,20,B,Hausa or Igbo = 80 + 20 − 9 = 91. Neither = 100 − 91 = 9.,Sets,
+"A group of market women sell at least one of yam, plantain and maize. 12 of them sell maize, 10 sell yam and 14 sell plantain. 5 sell plantain and maize, 4 sell yam and maize, 2 sell yam and plantain only while 3 sell all the three items. How many women are in the group?",25,19,18,17,B,"Yam only = 1, plantain only = 4, maize only = 0, pairwise only = 2 + 5 + 4 = 11, all three = 3. Total = 1 + 4 + 0 + 11 + 3 = 19.",Sets,
+"In a youth club with 94 members, 60 like modern music and 50 like traditional music. The number of members who like both traditional and modern music is three times those who do not like any type of music. How many members like only one type of music?",8,24,62,86,C,"Let neither = x, both = 3x. Then 60 + 50 − 3x + x = 94, so x = 8 and both = 24. Only one = (60 − 24) + (50 − 24) = 62.",Sets,
+"In a class of 40 students, 32 offer Mathematics, 24 offer Physics and 4 offer neither Mathematics nor Physics. How many offer both Mathematics and Physics?",16,4,20,8,C,Both = 32 + 24 − (40 − 4) = 20.,Sets,
+"A bookseller sells Mathematics and English books. If 30 customers buy Mathematics books, 20 customers buy English books and 10 customers buy the two books, how many customers has he altogether?",30,40,50,60,B,Total = 30 + 20 − 10 = 40.,Sets,
+"In a class of 46 students, 22 play football and 26 play volleyball. If 3 students play both games, how many play neither?",1,2,3,4,A,Football or volleyball = 22 + 26 − 3 = 45. Neither = 46 − 45 = 1.,Sets,
+The Venn diagram below shows a class of 40 students with the games they play. How many of the students play 2 games only?,16,4,19,15,D,Play exactly 2 games = 5 (football and tennis only) + 7 (football and athletics only) + 3 (tennis and athletics only) = 15.,Sets,https://prep50.sfo3.digitaloceanspaces.com/prep50/mathematics-10-1764771824258.png
+"The figure below is a Venn diagram showing the elements arranged within sets A, B, C, E. Use the figure to answer this question: What is n(A ∪ B)?",2,3,4,7,D,"A ∪ B contains p, q, r, s, t, u, v — 7 elements.",Sets,https://prep50.sfo3.digitaloceanspaces.com/prep50/mathematics-15-1764771824261.png
+"In a class of 50 students, 40 students offered Physics and 30 offered Biology. How many offered both Physics and Biology?",42,20,70,54,B,"Both = 40 + 30 − 50 = 20, assuming every student offered at least one subject.",Sets,
